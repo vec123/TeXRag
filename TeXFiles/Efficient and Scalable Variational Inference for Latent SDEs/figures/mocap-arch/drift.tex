@@ -1,0 +1,25 @@
+\begin{tikzpicture}[
+    layer/.style={
+        rectangle,
+        draw=black,
+        very thick,
+        minimum width=2cm,
+        align=center,
+        rounded corners
+    },
+    arrow/.style={
+        ->,
+        >=latex,
+        very thick
+    }
+]
+
+\node[layer,fill={rgb,1:red,0.5529411764705883;green,0.8274509803921568;blue,0.7803921568627451},draw={rgb,1:red,0.49411764705882355;green,0.7411764705882353;blue,0.7019607843137254}] (x00) at (-1.15,0.0) {$x$};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (FC3010) at (-1.15,-1.0) {FC-30};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (tanh20) at (-1.15,-2.0) {tanh};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (FC630) at (-1.15,-3.0) {FC-6};
+\node[layer,fill={rgb,1:red,0.7450980392156863;green,0.7294117647058823;blue,0.8549019607843137},draw={rgb,1:red,0.6705882352941176;green,0.6549019607843137;blue,0.7686274509803922}] (drift40) at (-1.15,-4.0) {drift};
+\draw[arrow] (x00) -- (FC3010);
+\draw[arrow] (FC3010) -- (tanh20);
+\draw[arrow] (tanh20) -- (FC630);
+\draw[arrow] (FC630) -- (drift40);\end{tikzpicture}

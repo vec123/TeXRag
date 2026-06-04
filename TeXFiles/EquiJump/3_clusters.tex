@@ -1,0 +1,15 @@
+
+
+\subsection{Details on Enhanced Training Clusters}
+\label{apx:clusters}
+% If our data came from a long NVT dynamics, the free energy $F_i$ of cluster $i$ would be proportional to the number of samples: $N_i\propto e^{-\beta F_i}$ ($\beta$ being the inverse temperature). In the discrete basis, the reweighing with $e^{\beta F_i}$ would thus naturally correspond to a uniform distribution over the clusters, as desired. Since our dataset was obtained through a biased procedure to enhance variety \citep{majewski2023machine}, the relation between probability and free energy does not hold true before reweighing. 
+
+To choose clusters that are diverse and dynamically relevant for enhanced sampling in training, we perform K-means clustering on 2D TICA components and find 200 clusters for each protein. Figure \ref{fig:clusters} visualizes cluster centers and the distribution of population sizes. 
+ 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/clusters.png}
+    \caption{\textbf{Cluster Centers and Distribution of Cluster Population Sizes}.}
+    \label{fig:clusters}
+\end{figure}
+

@@ -1,0 +1,141 @@
+\documentclass{article}
+\usepackage{graphicx} 
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{bm}
+\usepackage{amsmath, amssymb} 
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage[utf8]{inputenc}
+
+
+\newcommand{\conceptproperty}[2]{%
+    \textbf{#1:} #2 \\
+}
+
+\newenvironment{textnode}[1]{%
+    \small\smallskip\noindent
+    \begin{tabular}{|p{0.95\textwidth}|}
+    \hline
+    \textbf{Concept ID:} #1 \\
+}{%
+    \\ \hline
+    \end{tabular}
+    \smallskip
+}
+
+\newenvironment{formulanode}[1]{%
+    \small\smallskip\noindent
+    \begin{tabular}{|p{0.95\textwidth}|}
+    \hline
+    \textbf{Concept ID:} #1 \\
+}{%
+    \\ \hline
+    \end{tabular}
+    \smallskip
+}
+
+
+\newcommand{\property}[2]{\textbf{#1:} #2 \\}
+
+
+\title{Transition Manifolds}
+\author{vic-bayer }
+\date{May 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{formulanode}{Spectral Fidelity of Reaction Coordinates}
+\conceptproperty{Category}{Spectral Theory / Dynamical Systems}
+\conceptproperty{Operators}{Effective Transfer Operator $\tilde{P}_\xi = \Pi_\xi P \Pi_\xi$}
+\conceptproperty{Description}{Quantifying the "goodness" of a reaction coordinate by the alignment of its spectral properties with the full system.}
+
+\hrulefill \medskip
+
+1. The Effective Transfer Operator: 
+
+For a reaction coordinate $\xi: X \to \mathbb{R}$ and its coordinate projection $\Pi_\xi$ (which averages functions over the level sets $L_z$), the effective transfer operator is defined as:$$ \tilde{P}_\xi = \Pi_\xi P \Pi_\xi $$
+
+Dimensionality Reduction: While $P$ operates on the high-dimensional space $X$, $\tilde{P}_\xi$ operates on functions defined over the much smaller space $\text{Im}(\xi) \subset \mathbb{R}^d$.
+
+Preservation of Properties: Because $P$ is self-adjoint, $\tilde{P}_\xi$ inherits self-adjointness and is non-expansive ($\|\tilde{P}_\xi\| \leq 1$), ensuring its spectrum remains within the interval $[-1, 1]$.
+
+2. The Definition of a "Good" Reaction Coordinate: A reaction coordinate $\xi$ is considered "good" if it preserves the dominant spectral structure of the original system. Formally, $\xi$ is good if the dominant eigenvalues $\{\lambda_i\}_{i=0}^n$ of the full operator $P$ are closely approximated by the eigenvalues $\{\tilde{\lambda}_i\}_{i=0}^n$ of the effective operator $\tilde{P}_\xi$:$$ \lambda_i \approx \tilde{\lambda}_i, \quad i = 0, \dots, n $$This implies that the "slow-motion" information captured in the $n$ dominant modes of the full molecule is successfully represented within the projected dynamics of $\xi$.
+
+3. The Physical Interpretation:
+
+Information Bottleneck: The effective operator $\tilde{P}_\xi$ acts as a "filter." If $\xi$ is a good coordinate, the filter is transparent to the slow transitions. If $\xi$ is poor, the projection $\Pi_\xi$ "washes out" the transition barriers, leading to an effective spectrum that does not match the true system, manifesting as a collapse of the spectral gap.Spectral Approximation: This result provides a rigorous framework for validating reaction coordinates. Instead of relying on intuition (like choosing specific torsion angles), one can numerically compute the spectrum of $\tilde{P}_\xi$ and check its proximity to the true dominant eigenvalues of $P$.
+
+Summary:The transition manifold approach transforms the subjective art of "picking a reaction coordinate" into a spectral validation problem. A reaction coordinate is only as good as its ability to support an effective transfer operator whose slow-mode spectrum mimics the full system.\end{formulanode}
+
+
+
+\begin{formulanode}{Theorem 3.17: Spectral Error Bound}
+\conceptproperty{Category}{Spectral Perturbation Theory}
+\conceptproperty{Description}{Quantifying the proximity of projected eigenvalues ($\tilde{\lambda}_i$) to true eigenvalues ($\lambda_i$) based on the "flatness" of eigenfunctions on level sets.}
+\hrulefill \medskip
+
+1. The Spectral Bound: Given a reaction coordinate $\xi$, a projection $\Pi_\xi$, and the residual projection $\Pi_\xi^\perp = I - \Pi_\xi$, the error between the true eigenvalue $\lambda_i$ and the projected eigenvalue $\tilde{\lambda}_i$ is bounded by:$$ |\lambda_i - \tilde{\lambda}_i| < \frac{\|\Pi_\xi^\perp \phi_i\|^2}{1 - \lambda_1} $$
+The Error Metric ($\|\Pi_\xi^\perp \phi_i\|^2$): This is the projection error. It measures how much of the eigenfunction $\phi_i$ lies outside the span of your reaction coordinate (i.e., how much $\phi_i$ varies along the level sets $L_z$).
+
+2. The "Almost Constant" Intuition:
+
+Perfect Reproduction: If $\phi_i$ is perfectly constant on the level sets of $\xi$ (i.e., $\phi_i = \tilde{\phi}_i \circ \xi$), then $\Pi_\xi^\perp \phi_i = 0$. The projection error vanishes, and the eigenvalues of the effective operator match the true eigenvalues exactly.
+
+Approximate Reproduction: In practice, we look for coordinates where $\phi_i$ is "almost constant" on level sets. The theorem guarantees that if this variation is small (meaning the projection error is small), then the projected dynamics will capture the dominant timescales accurately.
+
+3. The Dimensionality Dilemma: While taking the dominant eigenfunctions themselves as the reaction coordinate ($\xi = (\phi_1, \dots, \phi_n)$) yields zero error, it is often impractical due to high dimensionality.
+
+Goal: Find a manifold $\xi: X \to \mathbb{R}^d$ where $d \ll n$ that is "good enough"—meaning it keeps the projection error small while significantly reducing the complexity of the description.\end{formulanode}
+
+\begin{formulanode}{Transition Manifolds}
+\conceptproperty{Category}{Dimensionality Reduction / Metastability}
+\conceptproperty{Description}{Defining the transition manifold as the geometric backbone of long-term molecular dynamics.}
+\hrulefill \medskip
+
+1. Fixing the Timescale: 
+
+To define the transition manifold, we identify an intermediate timescale $\tau_{\text{fast}}$:$$ \tau_{\text{fast}} \gg \tau_{\text{relax}} \quad (\text{faster than intra-well equilibration}) $$$$ \tau_{\text{fast}} \ll \tau_{\text{dominant}} \quad (\text{slower than transition between metastable states}) $$This timescale separates the "fast noise" (which we discard) from the "slow dynamics" (which we preserve).
+
+2. The Transition Manifold Concept: A transition manifold is a low-dimensional surface in $X$ that acts as a "skeleton" for the transition pathways. It is designed such that:
+
+Level Set Alignment: Dominant eigenfunctions are approximately constant along the level sets of the manifold coordinates.
+Global Capture: The manifold passes through the transition states (saddle points) that connect the metastable wells.
+
+3. Geometric Interpretation:
+
+Instead of just "binning" the space (like in VAMPnets), the transition manifold describes the geometry of the transition region. If we find a manifold $\xi$ that aligns with the transition regions, the effective transfer operator $\tilde{P}_\xi$ will preserve the dominant spectral gap, effectively performing "optimal" coarse-graining while keeping the dimensionality $d$ as low as possible.
+\end{formulanode}
+
+
+\begin{formulanode}{The Transition Manifold ($M$)}
+\conceptproperty{Category}{Geometric Kinetic Theory}
+\conceptproperty{Description}{A low-dimensional manifold $M$ that acts as the "geometric skeleton" of all transition pathways between metastable sets.}
+\hrulefill \medskip
+
+1. Definition of ($\epsilon, \tau$)-Reducibility: A process is ($\epsilon, \tau$)-reducible if there exists a smooth, $d$-dimensional manifold $M \subset L^2_\mu$ such that every transition function $p_\tau(x, \cdot)$ is $\epsilon$-close to the manifold:$$ \min_{m \in M} \|p_\tau(x, \cdot) - m\|_{L^2_\mu} \leq \epsilon $$This means that after a time $\tau$ (long enough for fast noise to dissipate, short enough to capture the slow transition), the entire "future state" of the system can be effectively represented by a point on the manifold $M$.
+2. The Mapping $Q(x)$The mapping $Q: X \to M$ is a projection that assigns each state $x$ to its "best approximation" on the transition manifold:$$ Q(x) = \text{arg min}_{m \in M} \|p_\tau(x, \cdot) - m\|_{L^2_\mu} $$This $Q(x)$ is the backbone of any optimal reaction coordinate $\xi(x) = E(Q(x))$, where $E$ is an embedding.
+3. Physical Interpretation: The manifold $M$ represents the "backbone of transitions." It is the specific low-dimensional region in the state space where the system is effectively "deciding" which metastable state to move into next. By reducing the dynamics to $M$, we isolate the transition pathways from the massive, irrelevant "background noise" of the full state space $X$.
+\end{formulanode}
+
+\begin{formulanode}{Theorem 3.19: Spectral Guarantee}
+\conceptproperty{Category}{Spectral Perturbation Theory}
+\conceptproperty{Description}{Proof that $(\epsilon, \tau)$-reducibility guarantees the existence of an "optimal" low-dimensional reaction coordinate.}
+\hrulefill \medskip
+
+1. The Eigenvalue Approximation:
+
+If a process is $(\epsilon, \tau)$-reducible, then for every dominant eigenfunction $\phi_i$ of the transfer operator $P$, there exists a function $\tilde{\phi}_i$ on the manifold $M$ such that:$$ |\phi_i(x) - \tilde{\phi}_i(Q(x))| \leq \text{Error}(\epsilon) $$This means the dominant eigenfunctions are constant on the level sets of the manifold projection.
+2. The Spectral Gap Preservation: As a direct consequence of Theorem 3.17, if $\epsilon$ is small, the eigenvalues $\tilde{\lambda}_i$ of the effective transfer operator $\tilde{P}_Q$ (projected onto the manifold) are forced to be close to the true dominant eigenvalues $\lambda_i$:$$ |\lambda_i - \tilde{\lambda}_i| \leq \text{Spectral Error Bound}(\epsilon) $$
+
+Conclusion: The existence of a transition manifold is equivalent to the existence of a "good" reaction coordinate.
+
+3. Weak Transition Manifolds: For high-noise or complex landscapes where the strict definition is too rigid, the concept is relaxed to weak ($\epsilon, \tau, \rho$)-reducibility, where the error is averaged over the level sets of the coordinate function:$$ \int_{\text{Im}(\xi)} \|Q(x) - p_\tau(x, \cdot)\|_{L^2_\mu} \, d\rho_\xi(z) \leq \epsilon $$ This allows for the discovery of transition manifolds even in systems where the "pathway" is not a perfectly sharp line but a wider, noise-sensitive channel. \end{formulanode}
+
+
+
+\end{document}

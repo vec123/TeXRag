@@ -1,0 +1,680 @@
+{
+  "0_introduction": {
+    "chunk_count": 1,
+    "chunks": [
+      {
+        "has_labels": true,
+        "label_tags": "fig:main",
+        "edge_types": "ref",
+        "source_file": "0_introduction",
+        "section_hierarchy": "",
+        "section_count": 0,
+        "outgoing_edges": "",
+        "token_count": 507,
+        "chunk_id": "0_introduction_1.1",
+        "ref_tags": "fig:main",
+        "incoming_edges": "2_methods_1.2|2_methods_3.1",
+        "doc_id": "0_introduction"
+      }
+    ]
+  },
+  "0_md_discussion": {
+    "chunk_count": 1,
+    "chunks": [
+      {
+        "source_file": "0_md_discussion",
+        "token_count": 763,
+        "edge_types": "ref",
+        "doc_id": "0_md_discussion",
+        "has_labels": true,
+        "outgoing_edges": "",
+        "incoming_edges": "1_related_work_1.1",
+        "label_tags": "apx:bd|eq:force|eq:bd",
+        "section_hierarchy": "",
+        "chunk_id": "0_md_discussion_1.1",
+        "section_count": 0,
+        "ref_tags": "eq:force|eq:force"
+      }
+    ]
+  },
+  "10_sampling_ablation": {
+    "chunk_count": 1,
+    "chunks": [
+      {
+        "section_hierarchy": "",
+        "label_tags": "apx:sampling-params|fig:sampling_curves|fig:sampling_ablation",
+        "token_count": 366,
+        "ref_tags": "fig:sampling_curves|fig:sampling_ablation",
+        "has_labels": true,
+        "section_count": 0,
+        "outgoing_edges": "",
+        "incoming_edges": "3_results_1.4|3_results_5.2|3_results_6.1",
+        "edge_types": "ref",
+        "doc_id": "10_sampling_ablation",
+        "source_file": "10_sampling_ablation",
+        "chunk_id": "10_sampling_ablation_1.1"
+      }
+    ]
+  },
+  "1_architecture_details": {
+    "chunk_count": 3,
+    "chunks": [
+      {
+        "doc_id": "1_architecture_details",
+        "section_count": 0,
+        "chunk_id": "1_architecture_details_1.1",
+        "incoming_edges": "2_methods_1.1|2_methods_1.2|2_methods_1.3|2_methods_2.1|2_methods_4.1|2_methods_4.2|2_methods_6.1",
+        "section_hierarchy": "",
+        "outgoing_edges": "1_architecture_details_1.2|1_architecture_details_1.2|1_architecture_details_2.1",
+        "ref_tags": "alg:self-interaction|alg:spatial_conv|alg:dnn|alg:self-interaction|alg:dnn",
+        "source_file": "1_architecture_details",
+        "label_tags": "apx:architecture|alg:selfint|alg:self-interaction|alg:spatial_conv|alg:spatial-conv|alg:dnn",
+        "has_labels": true,
+        "edge_types": "section_hierarchy|ref|semantic",
+        "token_count": 891
+      },
+      {
+        "token_count": 145,
+        "section_hierarchy": "",
+        "outgoing_edges": "1_architecture_details_2.1|1_architecture_details_2.1",
+        "section_count": 0,
+        "ref_tags": "",
+        "edge_types": "section_hierarchy|semantic",
+        "doc_id": "1_architecture_details",
+        "source_file": "1_architecture_details",
+        "incoming_edges": "1_architecture_details_1.1|1_architecture_details_1.1",
+        "has_labels": false,
+        "chunk_id": "1_architecture_details_1.2",
+        "label_tags": ""
+      },
+      {
+        "doc_id": "1_architecture_details",
+        "edge_types": "section_hierarchy|semantic",
+        "has_labels": false,
+        "outgoing_edges": "",
+        "ref_tags": "",
+        "incoming_edges": "1_architecture_details_1.2|1_architecture_details_1.1|1_architecture_details_1.2",
+        "label_tags": "",
+        "source_file": "1_architecture_details",
+        "section_hierarchy": "Architecture Details",
+        "chunk_id": "1_architecture_details_2.1",
+        "token_count": 509,
+        "section_count": 1
+      }
+    ]
+  },
+  "1_related_work": {
+    "chunk_count": 1,
+    "chunks": [
+      {
+        "chunk_id": "1_related_work_1.1",
+        "incoming_edges": "",
+        "doc_id": "1_related_work",
+        "edge_types": "ref",
+        "ref_tags": "fig:transports|apx:bd",
+        "section_hierarchy": "",
+        "token_count": 551,
+        "section_count": 0,
+        "has_labels": true,
+        "outgoing_edges": "2_methods_2.1|0_md_discussion_1.1",
+        "label_tags": "related_work",
+        "source_file": "1_related_work"
+      }
+    ]
+  },
+  "2_dataset_details": {
+    "chunk_count": 1,
+    "chunks": [
+      {
+        "chunk_id": "2_dataset_details_1.1",
+        "section_count": 0,
+        "source_file": "2_dataset_details",
+        "label_tags": "apx:dataset",
+        "edge_types": "ref",
+        "section_hierarchy": "",
+        "has_labels": true,
+        "outgoing_edges": "",
+        "doc_id": "2_dataset_details",
+        "incoming_edges": "3_results_1.1|3_results_2.1",
+        "ref_tags": "",
+        "token_count": 200
+      }
+    ]
+  },
+  "2_methods": {
+    "chunk_count": 9,
+    "chunks": [
+      {
+        "has_labels": true,
+        "chunk_id": "2_methods_1.1",
+        "label_tags": "methods|fig:transports|eqn:drift|eqn:loss_drift|eqn:loss_noise|eqn:ode-sampling|eqn:sde-sampling",
+        "incoming_edges": "",
+        "outgoing_edges": "2_methods_2.1|1_architecture_details_1.1|2_methods_1.2|2_methods_1.2|2_methods_1.3|2_methods_2.1",
+        "token_count": 804,
+        "edge_types": "section_hierarchy|ref|semantic",
+        "section_count": 0,
+        "ref_tags": "fig:transports|apx:architecture",
+        "source_file": "2_methods",
+        "doc_id": "2_methods",
+        "section_hierarchy": ""
+      },
+      {
+        "has_labels": true,
+        "chunk_id": "2_methods_1.2",
+        "label_tags": "fig:model|alg:training",
+        "section_hierarchy": "",
+        "doc_id": "2_methods",
+        "ref_tags": "fig:main|fig:transports|apx:architecture",
+        "edge_types": "section_hierarchy|ref|semantic",
+        "source_file": "2_methods",
+        "incoming_edges": "2_methods_1.1|2_methods_1.1",
+        "token_count": 820,
+        "outgoing_edges": "0_introduction_1.1|2_methods_2.1|1_architecture_details_1.1|2_methods_1.3|2_methods_1.3|2_methods_2.1|2_methods_3.1",
+        "section_count": 0
+      },
+      {
+        "chunk_id": "2_methods_1.3",
+        "section_count": 0,
+        "has_labels": true,
+        "edge_types": "section_hierarchy|ref|semantic",
+        "outgoing_edges": "2_methods_5.1|2_methods_5.1|2_methods_5.1|2_methods_5.1|1_architecture_details_1.1|2_methods_5.1|2_methods_5.1|2_methods_5.1|2_methods_2.1|2_methods_2.1|2_methods_3.1|2_methods_4.1",
+        "ref_tags": "fig:model|fig:model|fig:model|fig:model|apx:architecture|fig:model|alg:training|alg:inference",
+        "section_hierarchy": "",
+        "source_file": "2_methods",
+        "label_tags": "alg:inference|sec:nn_arch",
+        "incoming_edges": "2_methods_1.2|2_methods_1.1|2_methods_1.2",
+        "token_count": 728,
+        "doc_id": "2_methods"
+      },
+      {
+        "incoming_edges": "1_related_work_1.1|2_methods_1.1|2_methods_1.2|2_methods_4.1|3_results_1.2|3_results_4.1|2_methods_1.3|2_methods_1.1|2_methods_1.2|2_methods_1.3",
+        "section_hierarchy": "Methods",
+        "chunk_id": "2_methods_2.1",
+        "doc_id": "2_methods",
+        "section_count": 1,
+        "source_file": "2_methods",
+        "label_tags": "fig:transports|eqn:drift|eqn:loss_drift|eqn:loss_noise|eqn:ode-sampling|eqn:sde-sampling",
+        "ref_tags": "fig:transports|apx:architecture",
+        "has_labels": true,
+        "token_count": 802,
+        "edge_types": "section_hierarchy|ref|semantic",
+        "outgoing_edges": "1_architecture_details_1.1|2_methods_3.1|2_methods_4.1|2_methods_4.2"
+      },
+      {
+        "incoming_edges": "2_methods_1.2|2_methods_1.3|2_methods_2.1",
+        "edge_types": "section_hierarchy|ref|semantic",
+        "doc_id": "2_methods",
+        "section_count": 2,
+        "chunk_id": "2_methods_3.1",
+        "source_file": "2_methods",
+        "token_count": 206,
+        "outgoing_edges": "0_introduction_1.1|2_methods_4.1|2_methods_4.1|2_methods_4.2",
+        "ref_tags": "fig:main",
+        "has_labels": false,
+        "section_hierarchy": "Methods > Stochastic Interpolants",
+        "label_tags": ""
+      },
+      {
+        "ref_tags": "fig:transports|apx:architecture",
+        "doc_id": "2_methods",
+        "incoming_edges": "2_methods_3.1|2_methods_1.3|2_methods_2.1|2_methods_3.1",
+        "edge_types": "section_hierarchy|ref|semantic",
+        "token_count": 613,
+        "has_labels": true,
+        "label_tags": "fig:model|alg:training",
+        "outgoing_edges": "2_methods_2.1|1_architecture_details_1.1|2_methods_4.2|2_methods_4.2|2_methods_5.1|2_methods_6.1",
+        "chunk_id": "2_methods_4.1",
+        "section_hierarchy": "Methods > Two-Sided Stochastic Interpolants for Dynamics Simulation",
+        "source_file": "2_methods",
+        "section_count": 2
+      },
+      {
+        "outgoing_edges": "2_methods_5.1|2_methods_5.1|2_methods_5.1|2_methods_5.1|1_architecture_details_1.1|2_methods_5.1|2_methods_5.1|2_methods_5.1|2_methods_5.1|2_methods_5.1|2_methods_6.1",
+        "source_file": "2_methods",
+        "has_labels": true,
+        "label_tags": "alg:inference|sec:nn_arch",
+        "section_hierarchy": "Methods > Two-Sided Stochastic Interpolants for Dynamics Simulation",
+        "edge_types": "section_hierarchy|ref|semantic",
+        "token_count": 728,
+        "incoming_edges": "2_methods_4.1|2_methods_2.1|2_methods_3.1|2_methods_4.1",
+        "chunk_id": "2_methods_4.2",
+        "ref_tags": "fig:model|fig:model|fig:model|fig:model|apx:architecture|fig:model|alg:training|alg:inference",
+        "doc_id": "2_methods",
+        "section_count": 2
+      },
+      {
+        "section_count": 2,
+        "token_count": 750,
+        "doc_id": "2_methods",
+        "label_tags": "fig:model|alg:training|alg:inference",
+        "section_hierarchy": "Methods > Multimodal Interpolants of Geometric Representations",
+        "chunk_id": "2_methods_5.1",
+        "edge_types": "section_hierarchy|ref|semantic",
+        "has_labels": true,
+        "incoming_edges": "2_methods_1.3|2_methods_1.3|2_methods_1.3|2_methods_1.3|2_methods_1.3|2_methods_1.3|2_methods_1.3|2_methods_4.2|2_methods_4.2|2_methods_4.2|2_methods_4.2|2_methods_4.2|2_methods_4.2|2_methods_4.2|2_methods_6.1|2_methods_6.1|2_methods_6.1|2_methods_6.1|2_methods_6.1|2_methods_6.1|2_methods_6.1|2_methods_4.2|2_methods_4.1|2_methods_4.2",
+        "outgoing_edges": "2_methods_6.1",
+        "ref_tags": "",
+        "source_file": "2_methods"
+      },
+      {
+        "edge_types": "ref|semantic",
+        "has_labels": true,
+        "label_tags": "sec:nn_arch",
+        "ref_tags": "fig:model|fig:model|fig:model|fig:model|apx:architecture|fig:model|alg:training|alg:inference",
+        "source_file": "2_methods",
+        "incoming_edges": "2_methods_4.1|2_methods_4.2|2_methods_5.1",
+        "section_hierarchy": "Methods > Multimodal Interpolants of Geometric Representations > Protein Structure Representation",
+        "section_count": 3,
+        "doc_id": "2_methods",
+        "token_count": 330,
+        "outgoing_edges": "2_methods_5.1|2_methods_5.1|2_methods_5.1|2_methods_5.1|1_architecture_details_1.1|2_methods_5.1|2_methods_5.1|2_methods_5.1",
+        "chunk_id": "2_methods_6.1"
+      }
+    ]
+  },
+  "3_clusters": {
+    "chunk_count": 1,
+    "chunks": [
+      {
+        "label_tags": "apx:clusters|fig:clusters",
+        "section_count": 0,
+        "ref_tags": "fig:clusters",
+        "token_count": 76,
+        "outgoing_edges": "",
+        "incoming_edges": "3_results_1.1|3_results_1.1|3_results_2.1|3_results_2.1",
+        "section_hierarchy": "",
+        "has_labels": true,
+        "edge_types": "ref",
+        "doc_id": "3_clusters",
+        "chunk_id": "3_clusters_1.1",
+        "source_file": "3_clusters"
+      }
+    ]
+  },
+  "3_results": {
+    "chunk_count": 11,
+    "chunks": [
+      {
+        "source_file": "3_results",
+        "section_hierarchy": "",
+        "has_labels": true,
+        "outgoing_edges": "2_dataset_details_1.1|3_clusters_1.1|3_clusters_1.1|3_results_1.2|3_results_1.2|3_results_1.3|3_results_1.4",
+        "edge_types": "section_hierarchy|ref|semantic",
+        "chunk_id": "3_results_1.1",
+        "label_tags": "experiments|equilibration",
+        "doc_id": "3_results",
+        "incoming_edges": "",
+        "ref_tags": "apx:dataset|fig:clusters|apx:clusters",
+        "section_count": 0,
+        "token_count": 665
+      },
+      {
+        "incoming_edges": "3_results_1.1|3_results_1.1",
+        "doc_id": "3_results",
+        "section_count": 0,
+        "token_count": 855,
+        "source_file": "3_results",
+        "section_hierarchy": "",
+        "has_labels": true,
+        "chunk_id": "3_results_1.2",
+        "edge_types": "section_hierarchy|ref|semantic",
+        "outgoing_edges": "2_methods_2.1|3_results_4.1|3_results_3.1|3_results_4.1|5_metrics_1.1|3_results_1.3|3_results_1.3|3_results_1.4|3_results_2.1",
+        "label_tags": "fig:proteing|tab:generative|fig:ramachandran",
+        "ref_tags": "fig:transports|fig:proteing|equilibration|tab:generative|apx:metrics"
+      },
+      {
+        "token_count": 977,
+        "section_hierarchy": "",
+        "ref_tags": "fig:ramachandran|apx:add_samples|apx:chemistry|tab:js|tab:error|equilibration|apx:tables|apx:tica-ablation|fig:tica-cgmlff|apx:tica-ablation|apx:tica-ablation|apx:fe",
+        "chunk_id": "3_results_1.3",
+        "outgoing_edges": "3_results_5.1|4_samples_1.1|3_results_5.1|3_results_5.1|3_results_3.1|6_tables_1.1|7_ablation_1.1|3_results_5.2|7_ablation_1.1|7_ablation_1.1|8_fe_1.1|3_results_1.4|3_results_1.4|3_results_2.1|3_results_3.1",
+        "edge_types": "section_hierarchy|ref|semantic",
+        "incoming_edges": "3_results_1.2|3_results_1.1|3_results_1.2",
+        "doc_id": "3_results",
+        "section_count": 0,
+        "source_file": "3_results",
+        "label_tags": "tab:js|tab:error",
+        "has_labels": true
+      },
+      {
+        "source_file": "3_results",
+        "label_tags": "fig:tica-cgmlff|tab:perf|fig:perf",
+        "token_count": 817,
+        "chunk_id": "3_results_1.4",
+        "has_labels": true,
+        "section_hierarchy": "",
+        "outgoing_edges": "3_results_6.1|3_results_6.1|10_sampling_ablation_1.1|3_results_2.1|3_results_2.1|3_results_3.1",
+        "incoming_edges": "3_results_1.3|3_results_1.1|3_results_1.2|3_results_1.3",
+        "doc_id": "3_results",
+        "ref_tags": "tab:perf|fig:perf|apx:sampling-params",
+        "edge_types": "section_hierarchy|ref|semantic",
+        "section_count": 0
+      },
+      {
+        "ref_tags": "apx:dataset|fig:clusters|apx:clusters",
+        "edge_types": "section_hierarchy|ref|semantic",
+        "section_hierarchy": "Experiments and Results",
+        "has_labels": false,
+        "section_count": 1,
+        "source_file": "3_results",
+        "outgoing_edges": "2_dataset_details_1.1|3_clusters_1.1|3_clusters_1.1|3_results_3.1|3_results_4.1|3_results_5.1",
+        "incoming_edges": "3_results_1.4|3_results_1.2|3_results_1.3|3_results_1.4",
+        "token_count": 378,
+        "label_tags": "",
+        "chunk_id": "3_results_2.1",
+        "doc_id": "3_results"
+      },
+      {
+        "section_hierarchy": "Experiments and Results > Fast-Folding Proteins",
+        "incoming_edges": "3_results_1.2|3_results_1.3|3_results_4.1|3_results_5.1|3_results_1.3|3_results_1.4|3_results_2.1",
+        "has_labels": true,
+        "doc_id": "3_results",
+        "section_count": 2,
+        "label_tags": "equilibration",
+        "ref_tags": "",
+        "source_file": "3_results",
+        "outgoing_edges": "3_results_4.1|3_results_4.1|3_results_5.1|3_results_5.2",
+        "chunk_id": "3_results_3.1",
+        "token_count": 278,
+        "edge_types": "section_hierarchy|ref|semantic"
+      },
+      {
+        "doc_id": "3_results",
+        "incoming_edges": "3_results_1.2|3_results_1.2|3_results_3.1|3_results_2.1|3_results_3.1",
+        "outgoing_edges": "2_methods_2.1|3_results_3.1|5_metrics_1.1|3_results_5.1|3_results_5.1|3_results_5.3",
+        "section_count": 2,
+        "section_hierarchy": "Experiments and Results > Equilibration of Model Dynamics",
+        "label_tags": "fig:proteing|tab:generative",
+        "has_labels": true,
+        "ref_tags": "fig:transports|fig:proteing|equilibration|tab:generative|apx:metrics",
+        "token_count": 761,
+        "chunk_id": "3_results_4.1",
+        "source_file": "3_results",
+        "edge_types": "section_hierarchy|ref|semantic"
+      },
+      {
+        "token_count": 861,
+        "section_count": 2,
+        "section_hierarchy": "Experiments and Results > Generative Transport Comparison",
+        "source_file": "3_results",
+        "edge_types": "section_hierarchy|ref|semantic",
+        "doc_id": "3_results",
+        "incoming_edges": "3_results_1.3|3_results_1.3|3_results_1.3|3_results_4.1|3_results_2.1|3_results_3.1|3_results_4.1",
+        "label_tags": "fig:ramachandran|tab:js|tab:error",
+        "ref_tags": "fig:ramachandran|apx:add_samples|apx:chemistry|tab:js|tab:error|equilibration|apx:tables|apx:tica-ablation",
+        "has_labels": true,
+        "chunk_id": "3_results_5.1",
+        "outgoing_edges": "4_samples_1.1|3_results_3.1|6_tables_1.1|7_ablation_1.1|3_results_5.2|3_results_5.2|3_results_5.3|3_results_6.1"
+      },
+      {
+        "label_tags": "fig:tica-cgmlff|tab:perf",
+        "source_file": "3_results",
+        "token_count": 982,
+        "section_hierarchy": "Experiments and Results > Generative Transport Comparison",
+        "has_labels": true,
+        "incoming_edges": "3_results_1.3|3_results_5.1|3_results_3.1|3_results_5.1",
+        "section_count": 2,
+        "edge_types": "section_hierarchy|ref|semantic",
+        "ref_tags": "fig:tica-cgmlff|apx:tica-ablation|apx:tica-ablation|apx:fe|tab:perf|fig:perf|apx:sampling-params",
+        "outgoing_edges": "7_ablation_1.1|7_ablation_1.1|8_fe_1.1|3_results_6.1|3_results_6.1|10_sampling_ablation_1.1|3_results_5.3|3_results_5.3|3_results_6.1",
+        "chunk_id": "3_results_5.2",
+        "doc_id": "3_results"
+      },
+      {
+        "ref_tags": "",
+        "token_count": 48,
+        "chunk_id": "3_results_5.3",
+        "doc_id": "3_results",
+        "incoming_edges": "3_results_5.2|3_results_4.1|3_results_5.1|3_results_5.2",
+        "section_hierarchy": "Experiments and Results > Generative Transport Comparison",
+        "edge_types": "section_hierarchy|semantic",
+        "has_labels": true,
+        "outgoing_edges": "3_results_6.1|3_results_6.1",
+        "source_file": "3_results",
+        "section_count": 2,
+        "label_tags": "fig:perf"
+      },
+      {
+        "ref_tags": "tab:perf|fig:perf|apx:sampling-params",
+        "outgoing_edges": "10_sampling_ablation_1.1",
+        "edge_types": "section_hierarchy|ref|semantic",
+        "token_count": 704,
+        "chunk_id": "3_results_6.1",
+        "source_file": "3_results",
+        "label_tags": "tab:perf|fig:perf",
+        "incoming_edges": "3_results_1.4|3_results_1.4|3_results_5.2|3_results_5.2|3_results_5.3|3_results_5.1|3_results_5.2|3_results_5.3",
+        "section_hierarchy": "Experiments and Results > Transferable Model",
+        "doc_id": "3_results",
+        "has_labels": true,
+        "section_count": 2
+      }
+    ]
+  },
+  "4_conclusion": {
+    "chunk_count": 1,
+    "chunks": [
+      {
+        "source_file": "4_conclusion",
+        "has_labels": false,
+        "ref_tags": "",
+        "doc_id": "4_conclusion",
+        "label_tags": "",
+        "token_count": 162,
+        "section_count": 0,
+        "section_hierarchy": "",
+        "chunk_id": "4_conclusion_1.1"
+      }
+    ]
+  },
+  "4_samples": {
+    "chunk_count": 1,
+    "chunks": [
+      {
+        "incoming_edges": "3_results_1.3|3_results_5.1",
+        "chunk_id": "4_samples_1.1",
+        "outgoing_edges": "",
+        "edge_types": "ref",
+        "section_hierarchy": "",
+        "section_count": 0,
+        "token_count": 96,
+        "ref_tags": "",
+        "doc_id": "4_samples",
+        "source_file": "4_samples",
+        "label_tags": "apx:add_samples|fig:ramachandran2",
+        "has_labels": true
+      }
+    ]
+  },
+  "5_metrics": {
+    "chunk_count": 6,
+    "chunks": [
+      {
+        "doc_id": "5_metrics",
+        "label_tags": "apx:metrics",
+        "chunk_id": "5_metrics_1.1",
+        "token_count": 377,
+        "outgoing_edges": "5_metrics_2.1|5_metrics_2.1|5_metrics_3.1|5_metrics_4.1",
+        "ref_tags": "",
+        "section_count": 0,
+        "edge_types": "section_hierarchy|ref|semantic",
+        "source_file": "5_metrics",
+        "section_hierarchy": "",
+        "incoming_edges": "3_results_1.2|3_results_4.1",
+        "has_labels": true
+      },
+      {
+        "section_count": 1,
+        "label_tags": "",
+        "doc_id": "5_metrics",
+        "token_count": 88,
+        "source_file": "5_metrics",
+        "incoming_edges": "5_metrics_1.1|5_metrics_1.1",
+        "has_labels": false,
+        "ref_tags": "",
+        "chunk_id": "5_metrics_2.1",
+        "edge_types": "section_hierarchy|semantic",
+        "outgoing_edges": "5_metrics_4.1|5_metrics_5.1",
+        "section_hierarchy": "Metrics"
+      },
+      {
+        "section_count": 2,
+        "outgoing_edges": "5_metrics_4.1|5_metrics_4.1|5_metrics_5.1|5_metrics_6.1",
+        "section_hierarchy": "Metrics > TICs (Time-lagged Independent Components):",
+        "incoming_edges": "5_metrics_1.1",
+        "edge_types": "section_hierarchy|semantic",
+        "label_tags": "",
+        "chunk_id": "5_metrics_3.1",
+        "token_count": 67,
+        "source_file": "5_metrics",
+        "ref_tags": "",
+        "doc_id": "5_metrics",
+        "has_labels": false
+      },
+      {
+        "edge_types": "section_hierarchy|semantic",
+        "doc_id": "5_metrics",
+        "section_hierarchy": "Metrics > RMSD (Root Mean Square Deviation):",
+        "token_count": 85,
+        "outgoing_edges": "5_metrics_5.1|5_metrics_5.1|5_metrics_6.1",
+        "has_labels": false,
+        "chunk_id": "5_metrics_4.1",
+        "source_file": "5_metrics",
+        "section_count": 2,
+        "incoming_edges": "5_metrics_3.1|5_metrics_1.1|5_metrics_2.1|5_metrics_3.1",
+        "label_tags": "",
+        "ref_tags": ""
+      },
+      {
+        "token_count": 54,
+        "label_tags": "",
+        "chunk_id": "5_metrics_5.1",
+        "doc_id": "5_metrics",
+        "edge_types": "section_hierarchy|semantic",
+        "outgoing_edges": "5_metrics_6.1",
+        "section_hierarchy": "Metrics > GDT (Global Distance Test):",
+        "incoming_edges": "5_metrics_4.1|5_metrics_2.1|5_metrics_3.1|5_metrics_4.1",
+        "section_count": 2,
+        "has_labels": false,
+        "ref_tags": "",
+        "source_file": "5_metrics"
+      },
+      {
+        "incoming_edges": "5_metrics_5.1|5_metrics_3.1|5_metrics_4.1",
+        "outgoing_edges": "",
+        "has_labels": false,
+        "label_tags": "",
+        "ref_tags": "",
+        "chunk_id": "5_metrics_6.1",
+        "section_count": 2,
+        "section_hierarchy": "Metrics > RG (Radius of Gyration):",
+        "source_file": "5_metrics",
+        "token_count": 57,
+        "edge_types": "section_hierarchy|semantic",
+        "doc_id": "5_metrics"
+      }
+    ]
+  },
+  "6_tables": {
+    "chunk_count": 2,
+    "chunks": [
+      {
+        "doc_id": "6_tables",
+        "ref_tags": "",
+        "source_file": "6_tables",
+        "token_count": 85,
+        "section_count": 0,
+        "incoming_edges": "3_results_1.3|3_results_5.1",
+        "section_hierarchy": "",
+        "chunk_id": "6_tables_1.1",
+        "outgoing_edges": "6_tables_1.2|6_tables_1.2",
+        "has_labels": true,
+        "edge_types": "section_hierarchy|ref|semantic",
+        "label_tags": "apx:tables"
+      },
+      {
+        "doc_id": "6_tables",
+        "section_count": 0,
+        "section_hierarchy": "",
+        "source_file": "6_tables",
+        "token_count": 1249,
+        "ref_tags": "",
+        "incoming_edges": "6_tables_1.1|6_tables_1.1",
+        "has_labels": false,
+        "label_tags": "",
+        "chunk_id": "6_tables_1.2",
+        "outgoing_edges": "",
+        "edge_types": "section_hierarchy|semantic"
+      }
+    ]
+  },
+  "7_ablation": {
+    "chunk_count": 1,
+    "chunks": [
+      {
+        "label_tags": "apx:tica-ablation",
+        "chunk_id": "7_ablation_1.1",
+        "section_hierarchy": "",
+        "edge_types": "ref",
+        "source_file": "7_ablation",
+        "ref_tags": "",
+        "outgoing_edges": "",
+        "doc_id": "7_ablation",
+        "section_count": 0,
+        "incoming_edges": "3_results_1.3|3_results_1.3|3_results_1.3|3_results_5.1|3_results_5.2|3_results_5.2",
+        "has_labels": true,
+        "token_count": 76
+      }
+    ]
+  },
+  "8_fe": {
+    "chunk_count": 1,
+    "chunks": [
+      {
+        "incoming_edges": "3_results_1.3|3_results_5.2",
+        "doc_id": "8_fe",
+        "chunk_id": "8_fe_1.1",
+        "token_count": 349,
+        "section_hierarchy": "",
+        "section_count": 0,
+        "has_labels": true,
+        "ref_tags": "fig:fe-rmsd|fig:fe-rg|fig:fe-fnc",
+        "label_tags": "apx:fe|fig:fe-rmsd|fig:fe-rg|fig:fe-fnc",
+        "source_file": "8_fe",
+        "outgoing_edges": "",
+        "edge_types": "ref"
+      }
+    ]
+  },
+  "macros": {
+    "chunk_count": 1,
+    "chunks": [
+      {
+        "chunk_id": "macros_0.1",
+        "section_hierarchy": "",
+        "ref_tags": "",
+        "token_count": 9,
+        "section_count": 0,
+        "label_tags": "",
+        "source_file": "macros",
+        "has_labels": false,
+        "doc_id": "macros"
+      }
+    ]
+  },
+  "main": {
+    "chunk_count": 1,
+    "chunks": [
+      {
+        "section_hierarchy": "",
+        "doc_id": "main",
+        "label_tags": "",
+        "ref_tags": "",
+        "section_count": 0,
+        "chunk_id": "main_0.1",
+        "has_labels": false,
+        "source_file": "main",
+        "token_count": 380
+      }
+    ]
+  }
+}

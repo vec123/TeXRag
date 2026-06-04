@@ -1,0 +1,176 @@
+\documentclass{article}
+\usepackage{graphicx} 
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{bm}
+\usepackage{amsmath, amssymb} 
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage[utf8]{inputenc}
+
+
+\newcommand{\conceptproperty}[2]{%
+    \textbf{#1:} #2 \\
+}
+
+\newenvironment{textnode}[1]{%
+    \small\smallskip\noindent
+    \begin{tabular}{|p{0.95\textwidth}|}
+    \hline
+    \textbf{Concept ID:} #1 \\
+}{%
+    \\ \hline
+    \end{tabular}
+    \smallskip
+}
+
+\newenvironment{formulanode}[1]{%
+    \small\smallskip\noindent
+    \begin{tabular}{|p{0.95\textwidth}|}
+    \hline
+    \textbf{Concept ID:} #1 \\
+}{%
+    \\ \hline
+    \end{tabular}
+    \smallskip
+}
+
+
+\newcommand{\property}[2]{\textbf{#1:} #2 \\}
+
+
+\title{Transition Manifolds}
+\author{vic-bayer }
+\date{May 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{formulanode}{Variational Principle: Rayleigh-Ritz and Beyond}
+\conceptproperty{Category}{Spectral Theory / Optimization}
+\conceptproperty{Description}{Using variational principles to find the best low-rank approximation of the transfer operator $P$.}
+\hrulefill \medskip
+
+1. The Rayleigh-Ritz Principle:
+
+For self-adjoint operators (reversible systems), the dominant eigenvalues $\lambda_i$ can be found via the Rayleigh-Ritz principle: the projected operator in a finite-dimensional subspace always underestimates the true eigenvalues. This provides a "lower bound" on the kinetic timescales.
+2. The Limitation of Galerkin Methods: 
+
+Standard Galerkin approaches (fixing a basis set) are "parametric." They are restricted by the quality of the chosen basis functions. The VAMP (Variational Approach for Markov Processes) framework solves this by making the basis functions themselves part of the variational formulation.
+
+3. The Low-Rank Ideal: 
+
+The goal is to find the best finite-rank approximation of the (infinite-dimensional) transfer operator $P$. Theorem 4.9 guarantees that for any Hilbert-Schmidt operator, the best approximation of rank $k$ is given by the top $k$ singular values and their corresponding singular vectors (the SVD of $P$).\end{formulanode}
+
+\begin{formulanode}{The VAMP Score}
+\conceptproperty{Category}{Information Theory / Markov Modeling}
+\conceptproperty{Description}{A variational objective function that measures how well a model captures the dominant dynamics of a transfer operator.}
+\hrulefill \medskip
+
+1. Definition of the VAMP-$k$ Score: 
+
+For a given rank $k$, the VAMP score measures the "kinetic energy" captured by the model:
+$$ R(\mathcal{P}_k) = \sum_{i=1}^k \sigma_i^2 $$
+where $\sigma_i$ are the singular values of the approximated operator. 
+
+Maximizing this score is equivalent to finding the best possible projection of the transfer operator onto a $k$-dimensional subspace.
+2. Data-Driven Formulation: 
+
+In practice, we use a set of ansatz functions $\{\psi_1, \dots, \psi_n\}$. 
+
+The VAMP score is calculated using two matrices:
+
+
+$\mathbf{C}_0$: 
+The mass matrix (covariance of features at $t$).
+
+
+$\mathbf{C}_\tau$: 
+The time-correlation matrix (correlation between features at $t$ and $t+\tau$).
+
+The optimization objective becomes:$$ \max_{\mathbf{A}, \mathbf{B}} \text{Tr}(\mathbf{A}^\top \mathbf{C}_\tau \mathbf{B}) \quad \text{subject to constraints} $$
+
+This leads to a solution involving the singular value decomposition of the "whitened" correlation matrix $\mathbf{C}_0^{-1/2} \mathbf{C}_\tau \mathbf{C}_\tau^\top \mathbf{C}_0^{-1/2}$.
+\end{formulanode}
+
+\begin{formulanode}{Optimal Rank-VAMP Model}
+\conceptproperty{Category}{Numerical Linear Algebra / Kinetics}
+\conceptproperty{Description}{The mathematical result that transforms kinetic modeling into a simple matrix decomposition problem.}
+\hrulefill \medskip
+
+1. The "Whitening" Procedure:
+
+To find the optimal model, we transform the correlation matrix:$$ \mathbf{M} = \mathbf{C}_0^{-1/2} \mathbf{C}_\tau \mathbf{C}_0^{-1/2} $$
+
+The singular values of this matrix $\mathbf{M}$ are the best available approximations of the true eigenvalues (or singular values for non-reversible systems) of the full transfer operator.
+
+2. Interpretation:
+
+Optimal Ansatz Functions: The singular vectors of $\mathbf{M}$ provide the optimal linear combination of our basis functions (or neural network outputs) that "span" the slow-mode space.
+
+Generality: Because this approach is based on SVD/Singular Values rather than just eigenvalues, it does not require reversibility. This makes VAMP a powerful tool for non-equilibrium systems where the transfer operator is not self-adjoint.
+
+Conclusion: 
+
+VAMP provides a rigorous, data-driven way to identify the "best" reaction coordinates. By maximizing the VAMP score, you are mathematically ensuring that your chosen low-dimensional features are the ones that preserve the dominant timescales of the original, high-dimensional molecular dynamics.
+
+\end{formulanode}
+
+
+\begin{formulanode}{The VAMP Score: Implementation Recipe}
+\conceptproperty{Category}{Deep Learning / Kinetic Modeling}
+\conceptproperty{Description}{Translating the variational principle into a differentiable objective function for neural networks.}
+\hrulefill \medskip
+
+To implement VAMP in PyTorch/JAX, we approximate the transfer operator $P$ using a neural network $f_\theta(x)$ that outputs a vector of $m$ features.
+
+\textbf{1. Data Preparation}
+Given a trajectory $\{x_t\}_{t=1}^T$ with lag time $\tau$:
+\begin{itemize}
+    \item Input batch 1: $\psi_t = f_\theta(x_t)$
+    \item Input batch 2: $\psi_{t+\tau} = f_\theta(x_{t+\tau})$
+\end{itemize}
+
+\textbf{2. Empirical Correlation Matrices}
+Compute the empirical matrices (using $N$ samples):
+$$ \mathbf{C}_0 = \frac{1}{N} \sum_{t=1}^N \psi_t \psi_t^\top, \quad \mathbf{C}_\tau = \frac{1}{N} \sum_{t=1}^N \psi_t \psi_{t+\tau}^\top $$
+Add a small diagonal regularization $\epsilon \mathbf{I}$ to $\mathbf{C}_0$ to ensure invertibility.
+
+\textbf{3. The VAMP-2 Objective}
+The VAMP-2 score is the sum of squared singular values of the "whitened" matrix:
+$$ \mathbf{M} = \mathbf{C}_0^{-1/2} \mathbf{C}_\tau \mathbf{C}_0^{-1/2} $$
+$$ \mathcal{L}_{\text{VAMP-2}} = - \sum_{i=1}^k \sigma_i^2(\mathbf{M}) = - \text{Tr}(\mathbf{M}^\top \mathbf{M}) $$
+(We minimize the negative score). The SVD of $\mathbf{M}$ yields the slow-mode features.
+\end{formulanode}
+
+\begin{formulanode}{Practical Implementation Checklist}
+\conceptproperty{Category}{Neural Network Architecture}
+\conceptproperty{Description}{Best practices for training VAMPnets.}
+\hrulefill \medskip
+
+\begin{enumerate}
+    \item \textbf{Softmax Output:} If you want to identify $k$ discrete metastable states, use a Softmax layer as the final activation of $f_\theta$. This enforces the normalization $\sum \psi_i = 1$.
+    \item \textbf{Batching:} VAMP score relies on global statistics. Use large batches or running estimates (EMA) of $\mathbf{C}_0$ and $\mathbf{C}_\tau$ to stabilize the gradient.
+    \item \textbf{SVD vs. Eigenvalues:} In PyTorch/JAX, use \texttt{torch.linalg.svd} or \texttt{jax.numpy.linalg.svd}. Because the VAMP-2 score is $\text{Tr}(\mathbf{M}^\top \mathbf{M})$, it is differentiable through the SVD.
+    \item \textbf{Whitening:} Use Cholesky decomposition (\texttt{torch.linalg.cholesky}) for $\mathbf{C}_0$ to perform the whitening step numerically; it is more stable than explicit matrix inversion.
+\end{enumerate}
+\end{formulanode}
+
+\begin{formulanode}{Optimal Rank-VAMP Model}
+\conceptproperty{Category}{Numerical Linear Algebra / Kinetics}
+\conceptproperty{Description}{The VAMP theorem ensures that as the neural network parameters $\theta$ evolve, the features $f_\theta$ rotate to span the dominant kinetic subspaces.}
+\hrulefill \medskip
+
+\textbf{Interpretation:}
+\begin{itemize}
+    \item \textbf{Optimal Ansatz:} The features $\psi$ are not hand-picked; the neural network learns to represent the eigenfunctions of the Koopman operator.
+    \item \textbf{Spectral Gap:} The singular values $\sigma_i$ of $\mathbf{M}$ correspond to the timescales of your metastable states. If your training is successful, you will observe a "spectral gap" in the singular values, where $\sigma_k \gg \sigma_{k+1}$, clearly identifying the number of metastable states.
+    \item \textbf{Generality:} Because this works on the SVD of the correlation matrix, it naturally handles non-reversible processes (non-equilibrium MD).
+\end{itemize}
+\end{formulanode}
+
+
+\end{document}

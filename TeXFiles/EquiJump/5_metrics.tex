@@ -1,0 +1,38 @@
+\newpage
+\subsection{Metrics}
+\label{apx:metrics}
+
+In partiular we use the following metrics for assessment as commonly used for protein dynamics analysis:
+
+\paragraph{TICs (Time-lagged Independent Components):}
+Derived from Time-lagged Independent Component Analysis (TICA), TICs project molecular dynamics data into a reduced-dimensional space that emphasizes slow collective motions \citep{perez2013identification}. We fit TICA on ground truth and project samples to make comparisons. We consider the two main TIC components for our metrics. For embedding our proteins for TICA, we use a distance matrix considering only C$_\alpha$ positions. We use lagtime of 2ns. 
+
+\paragraph{RMSD (Root Mean Square Deviation):}
+RMSD measures the average deviation of atomic positions from a reference structure:
+\begin{equation}
+    \text{RMSD} = \sqrt{\frac{1}{N} \sum_{i=1}^N \|\mathbf{x}_i^{\text{model}} - \mathbf{x}_i^{\text{ref}}\|^2},
+\end{equation}
+where \(N\) is the number of atoms. We align $\mathbf C_\alpha$ backbone samples to reference crystal structure and measure the resulting RMSD for obtaining our metric.
+
+\paragraph{GDT (Global Distance Test):}
+GDT quantifies the fraction of residues within specific distance thresholds of the reference structure:
+\begin{equation}
+    \text{GDT} = \frac{1}{4} \sum_{d \in \{1, 2, 4, 8\}} \frac{\text{\# of residues within } d \, \text{Å}}{\text{total residues}},
+\end{equation}
+and is used in protein structure alignment \citep{zemla2003lga}. We align the $\mathbf C_\alpha$ of our structures to reference crystal structure and measure GDT for obtaining our reported values.
+
+\paragraph{RG (Radius of Gyration):}
+The compactness of a protein structure is measured as:
+\begin{equation}
+    R_g = \sqrt{\frac{\sum_{i=1}^N m_i \|\mathbf{x}_i - \mathbf{x}_{\text{COM}}\|^2}{\sum_{i=1}^N m_i}},
+\end{equation}
+where \(m_i\) and \(\mathbf{x}_i\) are the mass and position of atom \(i\), and \(\mathbf{x}_{\text{COM}}\) is the center of mass.
+
+\paragraph{FNC (Fraction of Native Contacts):}
+FNC evaluates the fraction of interatomic contacts preserved from the reference structure:
+\begin{equation}
+    \text{FNC} = \frac{\text{\# of native contacts in the sample}}{\text{\# of native contacts in the reference crystal}}.
+\end{equation}
+This metric highlights native structure preservation \citep{best2013native}.
+\newline
+\newline

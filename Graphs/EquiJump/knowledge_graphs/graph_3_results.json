@@ -1,0 +1,661 @@
+{
+  "doc_id": "3_results",
+  "nodes": [
+    {
+      "node_id": "3_results_1.1",
+      "text": "\\section{Experiments and Results}\n\\label{experiments}\n\n\\subsection{Fast-Folding Proteins}\nTo evaluate the capability of our model in reproducing protein dynamics, we leverage the dataset of 12 fast-folding proteins produced by \\citep{majewski2023machine}, and originally investigated in \\citep{lindorff2011fast}. The dataset consists of millions of snapshots of MD for 12 proteins ranging from 10 to 80 residues, where in each trajectory snapshots are taken at the rate of 100~ps. The trajectories are made up of several NVT runs (20 to 100~ns) at $T=350$~K from different starting configurations sampling the phase space, for an aggregated simulation time of hundreds to thousands of $\\mu$s per protein. We refer to the original work and Appendix \\ref{apx:dataset} for more details.\n\nWhile sampling uniformly on the whole dataset is effective in producing configurations within the original phase space, it is not efficient for learning the potential energy surface. For the slowest modes of the system, states are very high in free energy and heavily under-represented in our training dataset. To address this issue, taking inspiration by classical sampling methods such as umbrella sampling \\citep{torrie1977nonphysical} and metadynamics \\citep{laio2002escaping} we propose a reweighing of the training set. Notably, since our model learns $\\rho(\\mathbf{X}^{t+1} \\mid \\mathbf{X}^t)$, the target distribution remains unchanged as long as we fix the endpoints $(\\mathbf{X}^{t}, \\mathbf{X}^{t+1})$: this sampling only varies the speed at which different parts of the phase space are learned. To reweight our sampling towards dynamically informative states, we first find relevant degrees of freedom through TICA analysis \\citep{perez2013identification}, which offers a reduced dimensional space that highlights the slow macroscopic modes of the system. We then fit a small number of clusters (Figure \\ref{fig:clusters}) through k-means in this simplified space. Our enhanced dataset first samples a cluster, then from the cluster a configuration and its transition. Refer to Appendix \\ref{apx:clusters} for more details.\n\n\\subsection{Equilibration of Model Dynamics}\n\\label{equilibration}\nTo study the long-term dynamical behavior of our models, we estimate the stationary distribution of the learned dynamics and apply a correction to the density of sample observables. We leverage Time-lagged Independent Component Analysis (TICA) \\citep{perez2013identification} and build Markov State Models (MSM) on clusters over TIC components.  We obtain reference TICA components from the original trajectories by considering a similarity based on the Euclidean distance between C$_\\alpha$ and a lagtime of 2ns. To estimate long-term probabilities after equilibration, we reweight the density of sampled configurations. We first cluster the configuration using K-means in the first 4 TIC dimensions with 100 clusters. We then build a Markov State Model (MSM) on the basis of these clusters by estimating the transition matrix at long time-lag (45 to 95ns). Finally, from the MSM largest eigenvectors we obtain the steady state probability of each cluster, which we use to reweight the distribution of observables for approximating their behavior at dynamical equilibrium. Note that this reweighing is extremely sensitive to the correct description of the transition states, as a wrong sampling of the transition probability will exponentially affect the relative probability of different basins. As such, the correct description of these probability distributions is a good indicator of the faithfulness of the long-term dynamics.\n\n\\subsection{Generative Transport Comparison}",
+      "doc_id": "3_results",
+      "section_hierarchy": [],
+      "label_tags": [
+        "experiments",
+        "equilibration"
+      ],
+      "token_count": 665
+    },
+    {
+      "node_id": "3_results_1.2",
+      "text": "We conduct a comparative analysis of our method against baseline methods for protein simulation (Figure \\ref{fig:transports}), evaluating their ability to capture the long-term dynamics of Protein G. We compare against DDPM \\citep{ho2020denoising} as applied in \\citep{arts2023two, ito}, Flow Matching \\citep{lipman2022flow} as used in \\citep{li2024f3low}, and One-Sided Interpolants \\citep{albergo2023stochastic}. For this evaluation, we vary the latent variable noise variance of positions $\\sigma^2_{\\mathbf P}=\\{1,3,5\\}$ while keeping the features noise variance fixed at $\\sigma^2_{\\mathbf V} = 1$. For comparison, we adapt our network and only use 2 headers (noise or drift) for DDPM and Flow Matching. We train all models with $H=32$ for 200k steps and batch size 128. For each model, we sample 1000 trajectories of 500 steps (50 ns) with 100 steps of latent variable integration. In Figure \\ref{fig:proteing}, we show the free energies (MSM-reweighted, as in \\ref{equilibration}) along the first two TIC components for the best performing models. In Table \\ref{tab:generative}, we compare the Jensen-Shannon divergence \\citep{lin1991divergence} of observables against reference for each model. \n\\begin{figure}[H]\n    \\centering\n    \\includegraphics[width=1.0\\linewidth]{figures/comparison-tica.png}\n    \\caption{\\textbf{Protein G and Free Energies on its TIC components for different models of Generative Simulation}. (Left) Protein G crystal. (Right) Estimated free energies on the first TIC components for samples produced by DDPM, Flow Matching and Stochastic Interpolants. We observe Two-Sided Interpolants outperform other transport in recovering the TICA profile.} \n    \\label{fig:proteing}\n\\end{figure}\nThis analysis demonstrates that the local transport of Two-Sided Interpolants is well-suited for capturing the consecutive step dynamics of MD trajectories. While all models can locate a primary basin of the conformational landscape of the protein, standard DDPM and Flow Matching struggle to capture the slower and wider, less probable dynamics. We find that our approach is particularly adept at capturing these subtleties. Specifically, direct transport between timesteps (Two-Sided) outperforms transport methods from a prior distribution (One-Sided). Our results indicate that Two-Sided Interpolants are a robust tool for learning accurate forward-time simulation operators for Molecular Dynamics.\n\n\\begin{table}[H]\n\\centering\n\\resizebox{\\columnwidth}{!}{\n\\centering\n\\begin{tabular}{@{}rrrrrrrrrrrrr@{}}\n\\toprule\n\\multicolumn{1}{l}{} &\n  \\multicolumn{3}{c}{\\textbf{DDPM}} &\n  \\multicolumn{3}{c}{\\textbf{Flow Matching}} &\n  \\multicolumn{3}{c}{\\textbf{One-Sided Interpolant}} &\n  \\multicolumn{3}{c}{\\textbf{EquiJump}} \\\\   \\cmidrule(r){2-4}\n\\cmidrule(r){5-7}\n\\cmidrule(r){8-10}\n\\cmidrule(r){11-13}\n\\multicolumn{1}{c}{$\\sigma^2_{\\mathbf P}$}&\n  \\multicolumn{1}{c}{1} &\n  \\multicolumn{1}{c}{3} &\n  \\multicolumn{1}{c}{5} &\n  \\multicolumn{1}{c}{1} &\n  \\multicolumn{1}{c}{3} &\n  \\multicolumn{1}{c}{5} &\n  \\multicolumn{1}{c}{1} &\n  \\multicolumn{1}{c}{3} &\n  \\multicolumn{1}{c}{5} &\n  \\multicolumn{1}{c}{\\textbf{1}} &\n  \\multicolumn{1}{c}{3} &\n  \\multicolumn{1}{c}{5} \\\\ \\midrule\n\\textbf{TIC1}                 & 0.215 & 0.178 & 0.216 & 0.055 & 0.104 & 0.049 & 0.022 & 0.028 & 0.072 & \\textbf{0.004} & 0.010  & 0.070 \\\\\n\\textbf{TIC2}                 & 0.191 & 0.154 & 0.167 & 0.049 & 0.110 & 0.069 & 0.023 & 0.031 & 0.099 & \\textbf{0.004} & 0.009 & 0.065 \\\\\n\\textbf{RMSD}                 & 0.219 & 0.316 & 0.297 & 0.219 & 0.341 & 0.160 & 0.118 & 0.164 & 0.237 & \\textbf{0.008} & 0.017 & 0.103 \\\\\n\\textbf{GDT}                  & 0.267 & 0.253 & 0.226 & 0.164 & 0.264 & 0.110 & 0.091 & 0.122 & 0.176 & \\textbf{0.008} & 0.012 & 0.088 \\\\\n\\textbf{RG}                   & 0.257 & 0.302 & 0.132 & 0.208 & 0.347 & 0.173 & 0.141 & 0.171 & 0.252 & \\textbf{0.025} & 0.033 & 0.162 \\\\\n\\textbf{FNC}                  & 0.281 & 0.374 & 0.192 & 0.129 & 0.160 & 0.082 & 0.071 & 0.077 & 0.142 & \\textbf{0.003} & 0.011 & 0.111 \\\\ \\bottomrule\n\\end{tabular}\n}\n\\caption{\\textbf{Jensen-Shannon Divergence} of key observables from reference density. \\textbf{TIC1} and \\textbf{TIC2}: first two TICA components. \\textbf{RMSD}: Root Mean Square Deviation of $\\mathbf C_\\alpha$ atoms to crystal reference. \\textbf{GDT}: Global Distance Test (Total Score) of $\\mathbf C_\\alpha$ atoms to crystal reference. \\textbf{RG}: Radius of Gyration. \\textbf{FNC}: Fraction of Native Contacts. Please refer to Appendix \\ref{apx:metrics} for detailed metrics descriptions.}\n\\label{tab:generative}\n\\end{table}\n\n\\subsection{Transferable Model}\n\n\\begin{figure}\n    \\centering\n    \\includegraphics[width=0.9\\linewidth]{figures/samples.png}\n    \\caption{\\textbf{EquiJump Samples}: \\textbf{(a)} We visualize the distribution in 3D of 1500 backbone random samples of EquiJump trajectories. We align samples to the crystal backbone (shown in black) and verify that our model stays close to the native state basin. We show \\textbf{(b)} \n    mean pairwise $\\mathbf C_\\alpha$ distance matrices, \\textbf{(c)} Ramachandran plots of backbone dihedrals and \\textbf{(d)} Janin plots of sidechain dihedrals of EquiJump samples against reference trajectory data.}\n    \\label{fig:ramachandran}\n\\end{figure}",
+      "doc_id": "3_results",
+      "section_hierarchy": [],
+      "label_tags": [
+        "fig:proteing",
+        "tab:generative",
+        "fig:ramachandran"
+      ],
+      "token_count": 855
+    },
+    {
+      "node_id": "3_results_1.3",
+      "text": "We investigate the capability and scaling performance of our method on the challenging task of learning stable and accurate dynamics for the 12 fast-folding proteins using a single transferable model. We systematically vary model capacity across $H=\\{32,64,128,256\\}$ to assess the impact of model complexity on performance. We train all models for 500k steps with batch size 128. For collecting samples, we perform 500 simulations of 500 steps (50 ns) starting from states of the (enhanced) dataset. We employ 100 steps of integration to obtain the next configuration. In Figure \\ref{fig:ramachandran}, we present samples of the largest EquiJump model and compare its generated densities of backbone and sidechain dihedral angles and pairwise $\\mathbf{C}_\\alpha$ distances to those of reference trajectory data. We provide plots for the additional fast-folding proteins in Appendix \\ref{apx:add_samples}. By accurately recovering distributional profiles across the sampled conformations, we demonstrate that EquiJump remains within the manifold of the original data. We further verify chemical validity by analyzing distributions of bond lengths and angles in Appendix \\ref{apx:chemistry}.\n\nWe compare the capabilities of our model across the different capacities and against available transferable model CG-MLFF \\citep{majewski2023machine}, which is based on coarse-graining and force matching, and uses Langevin sampling for producing dynamics. To the best of our knowledge, this is the only other multi-protein model that covers the 12 fast-folding proteins.\n\n\\begin{table}[H]\n\n\\begin{minipage}{.5\\textwidth}\n\n\\resizebox{\\columnwidth}{!}{\n\n\\centering\n\\begin{tabular}{@{}rrrrrr@{}}\n\\toprule\n\\multicolumn{1}{l}{} & \\multicolumn{1}{l}{} & \\multicolumn{4}{c}{\\textbf{EquiJump}}       \\\\ \\cmidrule(l){3-6} \n\\multicolumn{1}{l}{} & \\multicolumn{1}{l}{\\textbf{CG-MLFF}} & \\multicolumn{1}{l}{32} & \\multicolumn{1}{l}{64} & \\multicolumn{1}{l}{128} & \\multicolumn{1}{c}{256} \\\\ \\midrule\n\\textbf{TIC1}        & 0.30                 & 0.15 & 0.13 & 0.07 & \\textbf{0.03} \\\\\n\\textbf{TIC2}        & 0.23                 & 0.17 & 0.09 & 0.06 & \\textbf{0.03} \\\\\n\\textbf{RMSD}        & 0.20                 & 0.18 & 0.12 & 0.11 & \\textbf{0.03} \\\\\n\\textbf{GDT}         & 0.21                 & 0.25 & 0.13 & 0.11 & \\textbf{0.02} \\\\\n\\textbf{RG}          & 0.18                 & 0.14 & 0.08 & 0.12 & \\textbf{0.04} \\\\\n\\textbf{FNC}         & 0.27                 & 0.25 & 0.13 & 0.08 & \\textbf{0.03} \\\\ \\bottomrule\n\\end{tabular}\n}\n\n\\captionsetup{width=.95\\textwidth}\n\\captionof{table}{\\textbf{Jensen-Shannon Divergence} of ensemble observables averaged over the 12 fast-folding proteins.  \\label{tab:js}}\n\n\\end{minipage}\n\\begin{minipage}{.5\\textwidth}\n\n\\resizebox{\\columnwidth}{!}{\n\n\\centering\n\\begin{tabular}{@{}rrrrrr@{}}\n\\toprule\n\\multicolumn{1}{l}{} & \\multicolumn{1}{l}{} & \\multicolumn{4}{c}{\\textbf{EquiJump}}              \\\\ \\cmidrule(l){3-6} \n\\multicolumn{1}{l}{} & \\multicolumn{1}{l}{\\textbf{CG-MLFF}} & \\multicolumn{1}{l}{32} & \\multicolumn{1}{l}{64} & \\multicolumn{1}{l}{128} & \\multicolumn{1}{c}{256} \\\\ \\midrule\n\n\\textbf{RMSD}        & 34.7                 & 51.2   & 46.9   & 43.6   & \\textbf{15.2}  \\\\\n\\textbf{GDT}         & 51.5                 & 57.1   & 42.7   & 38.0   & \\textbf{18.3}  \\\\\n\\textbf{RG}          & 9.4                  & 13.8   & 11.4   & 18.7   & \\textbf{4.3}   \\\\\n\\textbf{FNC}         & 45.2                 & 48.8   & 32.8   & 23.7   & \\textbf{15.7}  \\\\ \\bottomrule\n\\end{tabular}\n}\n\n\\captionsetup{width=.95\\textwidth}\n\\captionof{table}{\\textbf{Percent Error in Predicting Averages} of ensemble observables for the 12 fast-folding proteins \\label{tab:error}}\n\n\\end{minipage}\n\n\\end{table}\n\nIn Tables \\ref{tab:js} and \\ref{tab:error}, we investigate model performance in reproducing the long-time (MSM-reweighted, \\ref{equilibration}) distribution of ensemble observables and in recovering the average values of these observables. In both tables, metrics are averaged over the twelve proteins. We provide protein-specific results for Jensen-Shannon divergence comparisons in Appendix \\ref{apx:tables}. These results demonstrate that while the force field-based model is competitive in low-capacity regimes, our long-interval generative model significantly outperforms it in higher-capacity settings. This can be attributed to the fact that force-field methods are constrained to small time steps and only require short-term, local predictions which can be captured with fewer model parameters. In contrast, a model capable of large time steps must possess a deep understanding of the underlying data manifold, as the number of plausible transition states grows significantly with increasing time step size. While EquiJump  requires substantial capacity to precisely reproduce equilibrium behavior, it successfully navigates the manifold across model sizes (Appendix \\ref{apx:tica-ablation}), while achieving overall superior performance.\n\nFor each model, we estimate the free energy profiles on the first two TIC dimensions across the 12 proteins and plot the distributions in Figure \\ref{fig:tica-cgmlff} and in Appendix \\ref{apx:tica-ablation}. In these plots, we observe that despite performing large steps of 100ps, large EquiJump models successfully describe the dynamics of the 12 fast-folding proteins by accurately recovering the free energy curves that describe long-term behavior. While CG-MLFF remains stable within most native basins, EquiJump covers a larger extension of the phase spaces and reveals stronger bias to less likely and disordered states, which is reduced with increasing model capacity (Appendix \\ref{apx:tica-ablation}). Ultimately, our model reveals better reconstruction of the slow components and more accurate profiling of the free energy TICA maps across the studied proteins. In Appendix \\ref{apx:fe} we compare the free energy curves resulting from best performing EquiJump model and CG-MLFF on additional sample observables. Our findings indicate that large-scale generative transport models can outperform traditional neural force fields for long-term dynamics simulation.",
+      "doc_id": "3_results",
+      "section_hierarchy": [],
+      "label_tags": [
+        "tab:js",
+        "tab:error"
+      ],
+      "token_count": 977
+    },
+    {
+      "node_id": "3_results_1.4",
+      "text": "\\begin{figure}[]\n    \\centering    \\includegraphics[width=1.0\\linewidth]{figures/tica.png}\n    \\caption{\\textbf{Free Energy on TICA components for the 12 Fast-Folding Proteins}. We compare the free energy of EquiJump-256 against that of the reference and that of available model CG-MLFF. The free energy for each plot is set to 0 at the minimum and the color map is in units of $k_\\mathrm{B} T$ at the MD temperature of 350~K. EquiJump succesfully recovers the dynamics of the proteins, covering the phase space and stabilizing the basin of most (shown as + in reference profile). }\n    \\label{fig:tica-cgmlff}\n\\end{figure}\n\n\\subsubsection{Performance Analysis}\n\nIn order to study the performance of our model, we consider the largest protein (lambda) as reference. The classical MD simulation used to generate its trajectory uses explicit water and the total system has size around 12000 atoms \\citep{lindorff2011fast}. Following Amber24 benchmarks, on the same hardware we use for our simulations (NVIDIA A100) a system twice as large (JAC) can reach a throughput of 1258 ns/day \\citep{amber-benchmarks}. Scaling linearly to the size of the lambda cell, this results in 3.6s for a single 100ps step. Drawing from this reference, in Table \\ref{tab:perf} we compare the performance of EquiJump models across different scales, where we observe positive acceleration factors for all model instances. Based on these metrics, we study the relation of EquiJump speedup against generation quality. In Figure \\ref{fig:perf}, we identify the trade-off between estimated acceleration factors and accuracy in reproducing the distribution of TIC components for different simulation batch sizes. We observe that EquiJump models are able to accurately reconstruct TIC components (JS $<$ 0.1) while accelerating by factors of 5-15$\\times$ compared to Amber24, achieving a significant simulation throughput with minimal trade-off in precision. In comparison, CG-MLFF is estimated to be 1-2 orders of magnitude slower than the reference simulation \\citep{majewski2023machine}. Similarly, state-of-the-art neural force-field MACE-OFF \\citep{kovacs2023maceoff23} is estimated to perform 2.5Msteps/day for its smallest model on the same hardware \\citep{kovacs2023maceoff23}. With a time step of 4 fs, this corresponds to 860s per 100ps step, or a $0.004$$\\times$ slowdown in comparison to reference. In contrast, despite its already promising acceleration, the performance of EquiJump is likely to be further enhanced through additional network architecture optimization, exploration of more efficient differential equation solvers, and application of distillation and sampling acceleration techniques \\citep{luhman2021knowledgedistillationiterativegenerative, salimans2022progressivedistillationfastsampling}. In Appendix \\ref{apx:sampling-params}, we study the impact of sampling hyperparameters and find promising results for more acceleration through further tuning of noise scaling for fewer integration steps.\n\n\\begin{table}[]\n\n\\begin{minipage}{0.5\\textwidth}\n\n\\resizebox{\\columnwidth}{!}{\n\\centering\n\\begin{tabular}{@{}clrrr@{}}\n\\toprule\n\\multicolumn{1}{l}{}          &                           & \\multicolumn{3}{l}{Batch Size} \\\\ \\midrule\nModel (\\# Params) &  & \\multicolumn{1}{l}{1} & \\multicolumn{1}{l}{8} & \\multicolumn{1}{l}{32} \\\\ \\midrule\n\\multirow{2}{*}{32 (6.5M)}    & Time (s)                  & 0.34     & 1.49     & 3.35     \\\\\n                              & Accel. ($\\mathbf \\times$) & 10.60    & 19.33    & 34.39    \\\\ \\midrule\n\\multirow{2}{*}{64 (25.4M)}   & Time (s)                  & 0.51     & 2.26     & 6.07     \\\\\n                              & Accel. ($\\mathbf \\times$) & 7.05     & 12.74    & 18.98    \\\\ \\midrule\n\\multirow{2}{*}{128 (100.8M)} & Time (s)                  & 0.60     & 3.12     & 12.17    \\\\\n                              & Accel. ($\\mathbf \\times$) & 6.00     & 9.23     & 9.47     \\\\ \\midrule\n\\multirow{2}{*}{256 (391.1M)} & Time (s)                  & 1.05     & 6.40     & 26.09    \\\\\n                              & Accel. ($\\mathbf \\times$) & 3.40     & 4.50     & 4.42     \\\\ \\bottomrule\n\\end{tabular}\n}\n\\captionsetup{width=.95\\textwidth}\n\\captionof{table}{\\textbf{Performance Metrics and Estimates}. We measure the time of transport for a step of 100 ps using different model capacities when integrating with 100 latent time steps for simulating the largest protein considered (lambda), and estimate the acceleration factor from representative classical MD with explicit solvent that generated the training dataset.  All results are reported on NVIDIA A100 machines with single GPU of 80G. \\label{tab:perf}}\n\n\\end{minipage}\n\\hfill\n\\begin{minipage}{0.5\\textwidth}\n\\centering\n\n\\includegraphics[width=0.9\\linewidth]{figures/acceleration.png}\n\\captionsetup{width=.95\\textwidth}\n\\captionof{figure}{\\textbf{Quality against Acceleration}. We plot estimated acceleration factors against Jensen-Shannon divergence (JS) for the distribution of long-term TIC components of EquiJump samples against reference trajectories. We display positive performance across batch sizes. \\label{fig:perf}}\n\n\\end{minipage}\n\n\\end{table}",
+      "doc_id": "3_results",
+      "section_hierarchy": [],
+      "label_tags": [
+        "fig:tica-cgmlff",
+        "tab:perf",
+        "fig:perf"
+      ],
+      "token_count": 817
+    },
+    {
+      "node_id": "3_results_2.1",
+      "text": "\\subsection{Fast-Folding Proteins}\nTo evaluate the capability of our model in reproducing protein dynamics, we leverage the dataset of 12 fast-folding proteins produced by \\citep{majewski2023machine}, and originally investigated in \\citep{lindorff2011fast}. The dataset consists of millions of snapshots of MD for 12 proteins ranging from 10 to 80 residues, where in each trajectory snapshots are taken at the rate of 100~ps. The trajectories are made up of several NVT runs (20 to 100~ns) at $T=350$~K from different starting configurations sampling the phase space, for an aggregated simulation time of hundreds to thousands of $\\mu$s per protein. We refer to the original work and Appendix \\ref{apx:dataset} for more details.\n\nWhile sampling uniformly on the whole dataset is effective in producing configurations within the original phase space, it is not efficient for learning the potential energy surface. For the slowest modes of the system, states are very high in free energy and heavily under-represented in our training dataset. To address this issue, taking inspiration by classical sampling methods such as umbrella sampling \\citep{torrie1977nonphysical} and metadynamics \\citep{laio2002escaping} we propose a reweighing of the training set. Notably, since our model learns $\\rho(\\mathbf{X}^{t+1} \\mid \\mathbf{X}^t)$, the target distribution remains unchanged as long as we fix the endpoints $(\\mathbf{X}^{t}, \\mathbf{X}^{t+1})$: this sampling only varies the speed at which different parts of the phase space are learned. To reweight our sampling towards dynamically informative states, we first find relevant degrees of freedom through TICA analysis \\citep{perez2013identification}, which offers a reduced dimensional space that highlights the slow macroscopic modes of the system. We then fit a small number of clusters (Figure \\ref{fig:clusters}) through k-means in this simplified space. Our enhanced dataset first samples a cluster, then from the cluster a configuration and its transition. Refer to Appendix \\ref{apx:clusters} for more details.",
+      "doc_id": "3_results",
+      "section_hierarchy": [
+        "Experiments and Results"
+      ],
+      "label_tags": [],
+      "token_count": 378
+    },
+    {
+      "node_id": "3_results_3.1",
+      "text": "\\subsection{Equilibration of Model Dynamics}\n\\label{equilibration}\nTo study the long-term dynamical behavior of our models, we estimate the stationary distribution of the learned dynamics and apply a correction to the density of sample observables. We leverage Time-lagged Independent Component Analysis (TICA) \\citep{perez2013identification} and build Markov State Models (MSM) on clusters over TIC components.  We obtain reference TICA components from the original trajectories by considering a similarity based on the Euclidean distance between C$_\\alpha$ and a lagtime of 2ns. To estimate long-term probabilities after equilibration, we reweight the density of sampled configurations. We first cluster the configuration using K-means in the first 4 TIC dimensions with 100 clusters. We then build a Markov State Model (MSM) on the basis of these clusters by estimating the transition matrix at long time-lag (45 to 95ns). Finally, from the MSM largest eigenvectors we obtain the steady state probability of each cluster, which we use to reweight the distribution of observables for approximating their behavior at dynamical equilibrium. Note that this reweighing is extremely sensitive to the correct description of the transition states, as a wrong sampling of the transition probability will exponentially affect the relative probability of different basins. As such, the correct description of these probability distributions is a good indicator of the faithfulness of the long-term dynamics.",
+      "doc_id": "3_results",
+      "section_hierarchy": [
+        "Experiments and Results",
+        "Fast-Folding Proteins"
+      ],
+      "label_tags": [
+        "equilibration"
+      ],
+      "token_count": 278
+    },
+    {
+      "node_id": "3_results_4.1",
+      "text": "\\subsection{Generative Transport Comparison}\n\nWe conduct a comparative analysis of our method against baseline methods for protein simulation (Figure \\ref{fig:transports}), evaluating their ability to capture the long-term dynamics of Protein G. We compare against DDPM \\citep{ho2020denoising} as applied in \\citep{arts2023two, ito}, Flow Matching \\citep{lipman2022flow} as used in \\citep{li2024f3low}, and One-Sided Interpolants \\citep{albergo2023stochastic}. For this evaluation, we vary the latent variable noise variance of positions $\\sigma^2_{\\mathbf P}=\\{1,3,5\\}$ while keeping the features noise variance fixed at $\\sigma^2_{\\mathbf V} = 1$. For comparison, we adapt our network and only use 2 headers (noise or drift) for DDPM and Flow Matching. We train all models with $H=32$ for 200k steps and batch size 128. For each model, we sample 1000 trajectories of 500 steps (50 ns) with 100 steps of latent variable integration. In Figure \\ref{fig:proteing}, we show the free energies (MSM-reweighted, as in \\ref{equilibration}) along the first two TIC components for the best performing models. In Table \\ref{tab:generative}, we compare the Jensen-Shannon divergence \\citep{lin1991divergence} of observables against reference for each model. \n\\begin{figure}[H]\n    \\centering\n    \\includegraphics[width=1.0\\linewidth]{figures/comparison-tica.png}\n    \\caption{\\textbf{Protein G and Free Energies on its TIC components for different models of Generative Simulation}. (Left) Protein G crystal. (Right) Estimated free energies on the first TIC components for samples produced by DDPM, Flow Matching and Stochastic Interpolants. We observe Two-Sided Interpolants outperform other transport in recovering the TICA profile.} \n    \\label{fig:proteing}\n\\end{figure}\nThis analysis demonstrates that the local transport of Two-Sided Interpolants is well-suited for capturing the consecutive step dynamics of MD trajectories. While all models can locate a primary basin of the conformational landscape of the protein, standard DDPM and Flow Matching struggle to capture the slower and wider, less probable dynamics. We find that our approach is particularly adept at capturing these subtleties. Specifically, direct transport between timesteps (Two-Sided) outperforms transport methods from a prior distribution (One-Sided). Our results indicate that Two-Sided Interpolants are a robust tool for learning accurate forward-time simulation operators for Molecular Dynamics.\n\n\\begin{table}[H]\n\\centering\n\\resizebox{\\columnwidth}{!}{\n\\centering\n\\begin{tabular}{@{}rrrrrrrrrrrrr@{}}\n\\toprule\n\\multicolumn{1}{l}{} &\n  \\multicolumn{3}{c}{\\textbf{DDPM}} &\n  \\multicolumn{3}{c}{\\textbf{Flow Matching}} &\n  \\multicolumn{3}{c}{\\textbf{One-Sided Interpolant}} &\n  \\multicolumn{3}{c}{\\textbf{EquiJump}} \\\\   \\cmidrule(r){2-4}\n\\cmidrule(r){5-7}\n\\cmidrule(r){8-10}\n\\cmidrule(r){11-13}\n\\multicolumn{1}{c}{$\\sigma^2_{\\mathbf P}$}&\n  \\multicolumn{1}{c}{1} &\n  \\multicolumn{1}{c}{3} &\n  \\multicolumn{1}{c}{5} &\n  \\multicolumn{1}{c}{1} &\n  \\multicolumn{1}{c}{3} &\n  \\multicolumn{1}{c}{5} &\n  \\multicolumn{1}{c}{1} &\n  \\multicolumn{1}{c}{3} &\n  \\multicolumn{1}{c}{5} &\n  \\multicolumn{1}{c}{\\textbf{1}} &\n  \\multicolumn{1}{c}{3} &\n  \\multicolumn{1}{c}{5} \\\\ \\midrule\n\\textbf{TIC1}                 & 0.215 & 0.178 & 0.216 & 0.055 & 0.104 & 0.049 & 0.022 & 0.028 & 0.072 & \\textbf{0.004} & 0.010  & 0.070 \\\\\n\\textbf{TIC2}                 & 0.191 & 0.154 & 0.167 & 0.049 & 0.110 & 0.069 & 0.023 & 0.031 & 0.099 & \\textbf{0.004} & 0.009 & 0.065 \\\\\n\\textbf{RMSD}                 & 0.219 & 0.316 & 0.297 & 0.219 & 0.341 & 0.160 & 0.118 & 0.164 & 0.237 & \\textbf{0.008} & 0.017 & 0.103 \\\\\n\\textbf{GDT}                  & 0.267 & 0.253 & 0.226 & 0.164 & 0.264 & 0.110 & 0.091 & 0.122 & 0.176 & \\textbf{0.008} & 0.012 & 0.088 \\\\\n\\textbf{RG}                   & 0.257 & 0.302 & 0.132 & 0.208 & 0.347 & 0.173 & 0.141 & 0.171 & 0.252 & \\textbf{0.025} & 0.033 & 0.162 \\\\\n\\textbf{FNC}                  & 0.281 & 0.374 & 0.192 & 0.129 & 0.160 & 0.082 & 0.071 & 0.077 & 0.142 & \\textbf{0.003} & 0.011 & 0.111 \\\\ \\bottomrule\n\\end{tabular}\n}\n\\caption{\\textbf{Jensen-Shannon Divergence} of key observables from reference density. \\textbf{TIC1} and \\textbf{TIC2}: first two TICA components. \\textbf{RMSD}: Root Mean Square Deviation of $\\mathbf C_\\alpha$ atoms to crystal reference. \\textbf{GDT}: Global Distance Test (Total Score) of $\\mathbf C_\\alpha$ atoms to crystal reference. \\textbf{RG}: Radius of Gyration. \\textbf{FNC}: Fraction of Native Contacts. Please refer to Appendix \\ref{apx:metrics} for detailed metrics descriptions.}\n\\label{tab:generative}\n\\end{table}",
+      "doc_id": "3_results",
+      "section_hierarchy": [
+        "Experiments and Results",
+        "Equilibration of Model Dynamics"
+      ],
+      "label_tags": [
+        "fig:proteing",
+        "tab:generative"
+      ],
+      "token_count": 761
+    },
+    {
+      "node_id": "3_results_5.1",
+      "text": "\\subsection{Transferable Model}\n\n\\begin{figure}\n    \\centering\n    \\includegraphics[width=0.9\\linewidth]{figures/samples.png}\n    \\caption{\\textbf{EquiJump Samples}: \\textbf{(a)} We visualize the distribution in 3D of 1500 backbone random samples of EquiJump trajectories. We align samples to the crystal backbone (shown in black) and verify that our model stays close to the native state basin. We show \\textbf{(b)} \n    mean pairwise $\\mathbf C_\\alpha$ distance matrices, \\textbf{(c)} Ramachandran plots of backbone dihedrals and \\textbf{(d)} Janin plots of sidechain dihedrals of EquiJump samples against reference trajectory data.}\n    \\label{fig:ramachandran}\n\\end{figure}\n\nWe investigate the capability and scaling performance of our method on the challenging task of learning stable and accurate dynamics for the 12 fast-folding proteins using a single transferable model. We systematically vary model capacity across $H=\\{32,64,128,256\\}$ to assess the impact of model complexity on performance. We train all models for 500k steps with batch size 128. For collecting samples, we perform 500 simulations of 500 steps (50 ns) starting from states of the (enhanced) dataset. We employ 100 steps of integration to obtain the next configuration. In Figure \\ref{fig:ramachandran}, we present samples of the largest EquiJump model and compare its generated densities of backbone and sidechain dihedral angles and pairwise $\\mathbf{C}_\\alpha$ distances to those of reference trajectory data. We provide plots for the additional fast-folding proteins in Appendix \\ref{apx:add_samples}. By accurately recovering distributional profiles across the sampled conformations, we demonstrate that EquiJump remains within the manifold of the original data. We further verify chemical validity by analyzing distributions of bond lengths and angles in Appendix \\ref{apx:chemistry}.\n\nWe compare the capabilities of our model across the different capacities and against available transferable model CG-MLFF \\citep{majewski2023machine}, which is based on coarse-graining and force matching, and uses Langevin sampling for producing dynamics. To the best of our knowledge, this is the only other multi-protein model that covers the 12 fast-folding proteins.\n\n\\begin{table}[H]\n\n\\begin{minipage}{.5\\textwidth}\n\n\\resizebox{\\columnwidth}{!}{\n\n\\centering\n\\begin{tabular}{@{}rrrrrr@{}}\n\\toprule\n\\multicolumn{1}{l}{} & \\multicolumn{1}{l}{} & \\multicolumn{4}{c}{\\textbf{EquiJump}}       \\\\ \\cmidrule(l){3-6} \n\\multicolumn{1}{l}{} & \\multicolumn{1}{l}{\\textbf{CG-MLFF}} & \\multicolumn{1}{l}{32} & \\multicolumn{1}{l}{64} & \\multicolumn{1}{l}{128} & \\multicolumn{1}{c}{256} \\\\ \\midrule\n\\textbf{TIC1}        & 0.30                 & 0.15 & 0.13 & 0.07 & \\textbf{0.03} \\\\\n\\textbf{TIC2}        & 0.23                 & 0.17 & 0.09 & 0.06 & \\textbf{0.03} \\\\\n\\textbf{RMSD}        & 0.20                 & 0.18 & 0.12 & 0.11 & \\textbf{0.03} \\\\\n\\textbf{GDT}         & 0.21                 & 0.25 & 0.13 & 0.11 & \\textbf{0.02} \\\\\n\\textbf{RG}          & 0.18                 & 0.14 & 0.08 & 0.12 & \\textbf{0.04} \\\\\n\\textbf{FNC}         & 0.27                 & 0.25 & 0.13 & 0.08 & \\textbf{0.03} \\\\ \\bottomrule\n\\end{tabular}\n}\n\n\\captionsetup{width=.95\\textwidth}\n\\captionof{table}{\\textbf{Jensen-Shannon Divergence} of ensemble observables averaged over the 12 fast-folding proteins.  \\label{tab:js}}\n\n\\end{minipage}\n\\begin{minipage}{.5\\textwidth}\n\n\\resizebox{\\columnwidth}{!}{\n\n\\centering\n\\begin{tabular}{@{}rrrrrr@{}}\n\\toprule\n\\multicolumn{1}{l}{} & \\multicolumn{1}{l}{} & \\multicolumn{4}{c}{\\textbf{EquiJump}}              \\\\ \\cmidrule(l){3-6} \n\\multicolumn{1}{l}{} & \\multicolumn{1}{l}{\\textbf{CG-MLFF}} & \\multicolumn{1}{l}{32} & \\multicolumn{1}{l}{64} & \\multicolumn{1}{l}{128} & \\multicolumn{1}{c}{256} \\\\ \\midrule\n\n\\textbf{RMSD}        & 34.7                 & 51.2   & 46.9   & 43.6   & \\textbf{15.2}  \\\\\n\\textbf{GDT}         & 51.5                 & 57.1   & 42.7   & 38.0   & \\textbf{18.3}  \\\\\n\\textbf{RG}          & 9.4                  & 13.8   & 11.4   & 18.7   & \\textbf{4.3}   \\\\\n\\textbf{FNC}         & 45.2                 & 48.8   & 32.8   & 23.7   & \\textbf{15.7}  \\\\ \\bottomrule\n\\end{tabular}\n}\n\n\\captionsetup{width=.95\\textwidth}\n\\captionof{table}{\\textbf{Percent Error in Predicting Averages} of ensemble observables for the 12 fast-folding proteins \\label{tab:error}}\n\n\\end{minipage}\n\n\\end{table}\n\nIn Tables \\ref{tab:js} and \\ref{tab:error}, we investigate model performance in reproducing the long-time (MSM-reweighted, \\ref{equilibration}) distribution of ensemble observables and in recovering the average values of these observables. In both tables, metrics are averaged over the twelve proteins. We provide protein-specific results for Jensen-Shannon divergence comparisons in Appendix \\ref{apx:tables}. These results demonstrate that while the force field-based model is competitive in low-capacity regimes, our long-interval generative model significantly outperforms it in higher-capacity settings. This can be attributed to the fact that force-field methods are constrained to small time steps and only require short-term, local predictions which can be captured with fewer model parameters. In contrast, a model capable of large time steps must possess a deep understanding of the underlying data manifold, as the number of plausible transition states grows significantly with increasing time step size. While EquiJump  requires substantial capacity to precisely reproduce equilibrium behavior, it successfully navigates the manifold across model sizes (Appendix \\ref{apx:tica-ablation}), while achieving overall superior performance.",
+      "doc_id": "3_results",
+      "section_hierarchy": [
+        "Experiments and Results",
+        "Generative Transport Comparison"
+      ],
+      "label_tags": [
+        "fig:ramachandran",
+        "tab:js",
+        "tab:error"
+      ],
+      "token_count": 861
+    },
+    {
+      "node_id": "3_results_5.2",
+      "text": "For each model, we estimate the free energy profiles on the first two TIC dimensions across the 12 proteins and plot the distributions in Figure \\ref{fig:tica-cgmlff} and in Appendix \\ref{apx:tica-ablation}. In these plots, we observe that despite performing large steps of 100ps, large EquiJump models successfully describe the dynamics of the 12 fast-folding proteins by accurately recovering the free energy curves that describe long-term behavior. While CG-MLFF remains stable within most native basins, EquiJump covers a larger extension of the phase spaces and reveals stronger bias to less likely and disordered states, which is reduced with increasing model capacity (Appendix \\ref{apx:tica-ablation}). Ultimately, our model reveals better reconstruction of the slow components and more accurate profiling of the free energy TICA maps across the studied proteins. In Appendix \\ref{apx:fe} we compare the free energy curves resulting from best performing EquiJump model and CG-MLFF on additional sample observables. Our findings indicate that large-scale generative transport models can outperform traditional neural force fields for long-term dynamics simulation.\n\n\\begin{figure}[]\n    \\centering    \\includegraphics[width=1.0\\linewidth]{figures/tica.png}\n    \\caption{\\textbf{Free Energy on TICA components for the 12 Fast-Folding Proteins}. We compare the free energy of EquiJump-256 against that of the reference and that of available model CG-MLFF. The free energy for each plot is set to 0 at the minimum and the color map is in units of $k_\\mathrm{B} T$ at the MD temperature of 350~K. EquiJump succesfully recovers the dynamics of the proteins, covering the phase space and stabilizing the basin of most (shown as + in reference profile). }\n    \\label{fig:tica-cgmlff}\n\\end{figure}\n\n\\subsubsection{Performance Analysis}\n\nIn order to study the performance of our model, we consider the largest protein (lambda) as reference. The classical MD simulation used to generate its trajectory uses explicit water and the total system has size around 12000 atoms \\citep{lindorff2011fast}. Following Amber24 benchmarks, on the same hardware we use for our simulations (NVIDIA A100) a system twice as large (JAC) can reach a throughput of 1258 ns/day \\citep{amber-benchmarks}. Scaling linearly to the size of the lambda cell, this results in 3.6s for a single 100ps step. Drawing from this reference, in Table \\ref{tab:perf} we compare the performance of EquiJump models across different scales, where we observe positive acceleration factors for all model instances. Based on these metrics, we study the relation of EquiJump speedup against generation quality. In Figure \\ref{fig:perf}, we identify the trade-off between estimated acceleration factors and accuracy in reproducing the distribution of TIC components for different simulation batch sizes. We observe that EquiJump models are able to accurately reconstruct TIC components (JS $<$ 0.1) while accelerating by factors of 5-15$\\times$ compared to Amber24, achieving a significant simulation throughput with minimal trade-off in precision. In comparison, CG-MLFF is estimated to be 1-2 orders of magnitude slower than the reference simulation \\citep{majewski2023machine}. Similarly, state-of-the-art neural force-field MACE-OFF \\citep{kovacs2023maceoff23} is estimated to perform 2.5Msteps/day for its smallest model on the same hardware \\citep{kovacs2023maceoff23}. With a time step of 4 fs, this corresponds to 860s per 100ps step, or a $0.004$$\\times$ slowdown in comparison to reference. In contrast, despite its already promising acceleration, the performance of EquiJump is likely to be further enhanced through additional network architecture optimization, exploration of more efficient differential equation solvers, and application of distillation and sampling acceleration techniques \\citep{luhman2021knowledgedistillationiterativegenerative, salimans2022progressivedistillationfastsampling}. In Appendix \\ref{apx:sampling-params}, we study the impact of sampling hyperparameters and find promising results for more acceleration through further tuning of noise scaling for fewer integration steps.\n\n\\begin{table}[]\n\n\\begin{minipage}{0.5\\textwidth}\n\n\\resizebox{\\columnwidth}{!}{\n\\centering\n\\begin{tabular}{@{}clrrr@{}}\n\\toprule\n\\multicolumn{1}{l}{}          &                           & \\multicolumn{3}{l}{Batch Size} \\\\ \\midrule\nModel (\\# Params) &  & \\multicolumn{1}{l}{1} & \\multicolumn{1}{l}{8} & \\multicolumn{1}{l}{32} \\\\ \\midrule\n\\multirow{2}{*}{32 (6.5M)}    & Time (s)                  & 0.34     & 1.49     & 3.35     \\\\\n                              & Accel. ($\\mathbf \\times$) & 10.60    & 19.33    & 34.39    \\\\ \\midrule\n\\multirow{2}{*}{64 (25.4M)}   & Time (s)                  & 0.51     & 2.26     & 6.07     \\\\\n                              & Accel. ($\\mathbf \\times$) & 7.05     & 12.74    & 18.98    \\\\ \\midrule\n\\multirow{2}{*}{128 (100.8M)} & Time (s)                  & 0.60     & 3.12     & 12.17    \\\\\n                              & Accel. ($\\mathbf \\times$) & 6.00     & 9.23     & 9.47     \\\\ \\midrule\n\\multirow{2}{*}{256 (391.1M)} & Time (s)                  & 1.05     & 6.40     & 26.09    \\\\\n                              & Accel. ($\\mathbf \\times$) & 3.40     & 4.50     & 4.42     \\\\ \\bottomrule\n\\end{tabular}\n}\n\\captionsetup{width=.95\\textwidth}\n\\captionof{table}{\\textbf{Performance Metrics and Estimates}. We measure the time of transport for a step of 100 ps using different model capacities when integrating with 100 latent time steps for simulating the largest protein considered (lambda), and estimate the acceleration factor from representative classical MD with explicit solvent that generated the training dataset.  All results are reported on NVIDIA A100 machines with single GPU of 80G. \\label{tab:perf}}\n\n\\end{minipage}\n\\hfill\n\\begin{minipage}{0.5\\textwidth}\n\\centering",
+      "doc_id": "3_results",
+      "section_hierarchy": [
+        "Experiments and Results",
+        "Generative Transport Comparison"
+      ],
+      "label_tags": [
+        "fig:tica-cgmlff",
+        "tab:perf"
+      ],
+      "token_count": 982
+    },
+    {
+      "node_id": "3_results_5.3",
+      "text": "\\includegraphics[width=0.9\\linewidth]{figures/acceleration.png}\n\\captionsetup{width=.95\\textwidth}\n\\captionof{figure}{\\textbf{Quality against Acceleration}. We plot estimated acceleration factors against Jensen-Shannon divergence (JS) for the distribution of long-term TIC components of EquiJump samples against reference trajectories. We display positive performance across batch sizes. \\label{fig:perf}}\n\n\\end{minipage}\n\n\\end{table}",
+      "doc_id": "3_results",
+      "section_hierarchy": [
+        "Experiments and Results",
+        "Generative Transport Comparison"
+      ],
+      "label_tags": [
+        "fig:perf"
+      ],
+      "token_count": 48
+    },
+    {
+      "node_id": "3_results_6.1",
+      "text": "\\subsubsection{Performance Analysis}\n\nIn order to study the performance of our model, we consider the largest protein (lambda) as reference. The classical MD simulation used to generate its trajectory uses explicit water and the total system has size around 12000 atoms \\citep{lindorff2011fast}. Following Amber24 benchmarks, on the same hardware we use for our simulations (NVIDIA A100) a system twice as large (JAC) can reach a throughput of 1258 ns/day \\citep{amber-benchmarks}. Scaling linearly to the size of the lambda cell, this results in 3.6s for a single 100ps step. Drawing from this reference, in Table \\ref{tab:perf} we compare the performance of EquiJump models across different scales, where we observe positive acceleration factors for all model instances. Based on these metrics, we study the relation of EquiJump speedup against generation quality. In Figure \\ref{fig:perf}, we identify the trade-off between estimated acceleration factors and accuracy in reproducing the distribution of TIC components for different simulation batch sizes. We observe that EquiJump models are able to accurately reconstruct TIC components (JS $<$ 0.1) while accelerating by factors of 5-15$\\times$ compared to Amber24, achieving a significant simulation throughput with minimal trade-off in precision. In comparison, CG-MLFF is estimated to be 1-2 orders of magnitude slower than the reference simulation \\citep{majewski2023machine}. Similarly, state-of-the-art neural force-field MACE-OFF \\citep{kovacs2023maceoff23} is estimated to perform 2.5Msteps/day for its smallest model on the same hardware \\citep{kovacs2023maceoff23}. With a time step of 4 fs, this corresponds to 860s per 100ps step, or a $0.004$$\\times$ slowdown in comparison to reference. In contrast, despite its already promising acceleration, the performance of EquiJump is likely to be further enhanced through additional network architecture optimization, exploration of more efficient differential equation solvers, and application of distillation and sampling acceleration techniques \\citep{luhman2021knowledgedistillationiterativegenerative, salimans2022progressivedistillationfastsampling}. In Appendix \\ref{apx:sampling-params}, we study the impact of sampling hyperparameters and find promising results for more acceleration through further tuning of noise scaling for fewer integration steps.\n\n\\begin{table}[]\n\n\\begin{minipage}{0.5\\textwidth}\n\n\\resizebox{\\columnwidth}{!}{\n\\centering\n\\begin{tabular}{@{}clrrr@{}}\n\\toprule\n\\multicolumn{1}{l}{}          &                           & \\multicolumn{3}{l}{Batch Size} \\\\ \\midrule\nModel (\\# Params) &  & \\multicolumn{1}{l}{1} & \\multicolumn{1}{l}{8} & \\multicolumn{1}{l}{32} \\\\ \\midrule\n\\multirow{2}{*}{32 (6.5M)}    & Time (s)                  & 0.34     & 1.49     & 3.35     \\\\\n                              & Accel. ($\\mathbf \\times$) & 10.60    & 19.33    & 34.39    \\\\ \\midrule\n\\multirow{2}{*}{64 (25.4M)}   & Time (s)                  & 0.51     & 2.26     & 6.07     \\\\\n                              & Accel. ($\\mathbf \\times$) & 7.05     & 12.74    & 18.98    \\\\ \\midrule\n\\multirow{2}{*}{128 (100.8M)} & Time (s)                  & 0.60     & 3.12     & 12.17    \\\\\n                              & Accel. ($\\mathbf \\times$) & 6.00     & 9.23     & 9.47     \\\\ \\midrule\n\\multirow{2}{*}{256 (391.1M)} & Time (s)                  & 1.05     & 6.40     & 26.09    \\\\\n                              & Accel. ($\\mathbf \\times$) & 3.40     & 4.50     & 4.42     \\\\ \\bottomrule\n\\end{tabular}\n}\n\\captionsetup{width=.95\\textwidth}\n\\captionof{table}{\\textbf{Performance Metrics and Estimates}. We measure the time of transport for a step of 100 ps using different model capacities when integrating with 100 latent time steps for simulating the largest protein considered (lambda), and estimate the acceleration factor from representative classical MD with explicit solvent that generated the training dataset.  All results are reported on NVIDIA A100 machines with single GPU of 80G. \\label{tab:perf}}\n\n\\end{minipage}\n\\hfill\n\\begin{minipage}{0.5\\textwidth}\n\\centering\n\n\\includegraphics[width=0.9\\linewidth]{figures/acceleration.png}\n\\captionsetup{width=.95\\textwidth}\n\\captionof{figure}{\\textbf{Quality against Acceleration}. We plot estimated acceleration factors against Jensen-Shannon divergence (JS) for the distribution of long-term TIC components of EquiJump samples against reference trajectories. We display positive performance across batch sizes. \\label{fig:perf}}\n\n\\end{minipage}\n\n\\end{table}",
+      "doc_id": "3_results",
+      "section_hierarchy": [
+        "Experiments and Results",
+        "Transferable Model"
+      ],
+      "label_tags": [
+        "tab:perf",
+        "fig:perf"
+      ],
+      "token_count": 704
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "3_results_1.1",
+      "target_id": "2_dataset_details_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:dataset"
+    },
+    {
+      "source_id": "3_results_1.1",
+      "target_id": "3_clusters_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References fig:clusters"
+    },
+    {
+      "source_id": "3_results_1.1",
+      "target_id": "3_clusters_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:clusters"
+    },
+    {
+      "source_id": "3_results_1.2",
+      "target_id": "2_methods_2.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References fig:transports"
+    },
+    {
+      "source_id": "3_results_1.2",
+      "target_id": "3_results_4.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References fig:proteing"
+    },
+    {
+      "source_id": "3_results_1.2",
+      "target_id": "3_results_3.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References equilibration"
+    },
+    {
+      "source_id": "3_results_1.2",
+      "target_id": "3_results_4.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References tab:generative"
+    },
+    {
+      "source_id": "3_results_1.2",
+      "target_id": "5_metrics_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:metrics"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "3_results_5.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References fig:ramachandran"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "4_samples_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:add_samples"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "3_results_5.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References tab:js"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "3_results_5.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References tab:error"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "3_results_3.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References equilibration"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "6_tables_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:tables"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "7_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:tica-ablation"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "3_results_5.2",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References fig:tica-cgmlff"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "7_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:tica-ablation"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "7_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:tica-ablation"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "8_fe_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:fe"
+    },
+    {
+      "source_id": "3_results_1.4",
+      "target_id": "3_results_6.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References tab:perf"
+    },
+    {
+      "source_id": "3_results_1.4",
+      "target_id": "3_results_6.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References fig:perf"
+    },
+    {
+      "source_id": "3_results_1.4",
+      "target_id": "10_sampling_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:sampling-params"
+    },
+    {
+      "source_id": "3_results_2.1",
+      "target_id": "2_dataset_details_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:dataset"
+    },
+    {
+      "source_id": "3_results_2.1",
+      "target_id": "3_clusters_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References fig:clusters"
+    },
+    {
+      "source_id": "3_results_2.1",
+      "target_id": "3_clusters_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:clusters"
+    },
+    {
+      "source_id": "3_results_4.1",
+      "target_id": "2_methods_2.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References fig:transports"
+    },
+    {
+      "source_id": "3_results_4.1",
+      "target_id": "3_results_3.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References equilibration"
+    },
+    {
+      "source_id": "3_results_4.1",
+      "target_id": "5_metrics_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:metrics"
+    },
+    {
+      "source_id": "3_results_5.1",
+      "target_id": "4_samples_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:add_samples"
+    },
+    {
+      "source_id": "3_results_5.1",
+      "target_id": "3_results_3.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References equilibration"
+    },
+    {
+      "source_id": "3_results_5.1",
+      "target_id": "6_tables_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:tables"
+    },
+    {
+      "source_id": "3_results_5.1",
+      "target_id": "7_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:tica-ablation"
+    },
+    {
+      "source_id": "3_results_5.2",
+      "target_id": "7_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:tica-ablation"
+    },
+    {
+      "source_id": "3_results_5.2",
+      "target_id": "7_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:tica-ablation"
+    },
+    {
+      "source_id": "3_results_5.2",
+      "target_id": "8_fe_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:fe"
+    },
+    {
+      "source_id": "3_results_5.2",
+      "target_id": "3_results_6.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References tab:perf"
+    },
+    {
+      "source_id": "3_results_5.2",
+      "target_id": "3_results_6.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References fig:perf"
+    },
+    {
+      "source_id": "3_results_5.2",
+      "target_id": "10_sampling_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:sampling-params"
+    },
+    {
+      "source_id": "3_results_6.1",
+      "target_id": "10_sampling_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:sampling-params"
+    },
+    {
+      "source_id": "3_results_1.1",
+      "target_id": "3_results_1.2",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "3_results_1.2",
+      "target_id": "3_results_1.3",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "3_results_1.4",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "3_results_1.4",
+      "target_id": "3_results_2.1",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "3_results_3.1",
+      "target_id": "3_results_4.1",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "3_results_4.1",
+      "target_id": "3_results_5.1",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "3_results_5.1",
+      "target_id": "3_results_5.2",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "3_results_5.2",
+      "target_id": "3_results_5.3",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "3_results_5.3",
+      "target_id": "3_results_6.1",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "3_results_1.1",
+      "target_id": "3_results_1.2",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "3_results_1.1",
+      "target_id": "3_results_1.3",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: extends"
+    },
+    {
+      "source_id": "3_results_1.1",
+      "target_id": "3_results_1.4",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "3_results_1.2",
+      "target_id": "3_results_1.3",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: contrasts"
+    },
+    {
+      "source_id": "3_results_1.2",
+      "target_id": "3_results_1.4",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "3_results_1.2",
+      "target_id": "3_results_2.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "3_results_1.4",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "3_results_2.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "3_results_3.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: depends_on"
+    },
+    {
+      "source_id": "3_results_1.4",
+      "target_id": "3_results_2.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: depends_on"
+    },
+    {
+      "source_id": "3_results_1.4",
+      "target_id": "3_results_3.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "3_results_2.1",
+      "target_id": "3_results_3.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: depends_on"
+    },
+    {
+      "source_id": "3_results_2.1",
+      "target_id": "3_results_4.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: NONE"
+    },
+    {
+      "source_id": "3_results_2.1",
+      "target_id": "3_results_5.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: depends_on"
+    },
+    {
+      "source_id": "3_results_3.1",
+      "target_id": "3_results_4.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: depends_on"
+    },
+    {
+      "source_id": "3_results_3.1",
+      "target_id": "3_results_5.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "3_results_3.1",
+      "target_id": "3_results_5.2",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: depends_on"
+    },
+    {
+      "source_id": "3_results_4.1",
+      "target_id": "3_results_5.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: extends"
+    },
+    {
+      "source_id": "3_results_4.1",
+      "target_id": "3_results_5.3",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "3_results_5.1",
+      "target_id": "3_results_5.2",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "3_results_5.1",
+      "target_id": "3_results_5.3",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: extends"
+    },
+    {
+      "source_id": "3_results_5.1",
+      "target_id": "3_results_6.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: extends"
+    },
+    {
+      "source_id": "3_results_5.2",
+      "target_id": "3_results_5.3",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "3_results_5.2",
+      "target_id": "3_results_6.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: depends_on"
+    },
+    {
+      "source_id": "3_results_5.3",
+      "target_id": "3_results_6.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    }
+  ],
+  "stats": {
+    "num_nodes": 11,
+    "num_edges": 73
+  }
+}

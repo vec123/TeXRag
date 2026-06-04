@@ -1,0 +1,35 @@
+{
+  "doc_id": "2_dataset_details",
+  "nodes": [
+    {
+      "node_id": "2_dataset_details_1.1",
+      "text": "\\subsection{Dataset Details}\n\\label{apx:dataset}\nWe adapt the dataset produced by \\citep{majewski2023machine}. The dataset consists of trajectories of 500 steps at intervals of 100ps. Refer to the table below for the number of trajectories curated. To include all relevant residues, in addition to the standard vocabulary of residues, we also include a canonical form of Norleucine (NLE). \n\n\\begin{minipage}{0.2\\textwidth}\n\\scriptsize\n\\centering\n\\begin{table}[H]\n\\begin{tabular}{ l c c }\n  \\toprule\n  Protein & Residues & Trajectories \\\\\n  \\midrule\nChignolin & 10 & 3744 \\\\\nTrp-Cage & 20 & 3940 \\\\\nBBA & 28 & 7297 \\\\\nVillin & 34 & 17103 \\\\\nWW domain & 35 & 2347 \\\\\nNTL9 & 39 & 7651 \\\\\nBBL & 47 & 18033 \\\\\nProtein B & 47 & 6094 \\\\\nHomeodomain & 54 & 1991 \\\\\nProtein G & 56 & 11272\\\\\na3D & 73 & 7113 \\\\\n$\\lambda$-repressor & 80 & 15697\\\\\n  \\bottomrule\n\\end{tabular}\n\\end{table}\n\\end{minipage}\n\\hfill\n\\begin{minipage}{0.5\\textwidth}\n\\centering\n\\includegraphics[width=0.83\\linewidth]{figures/fastfolding.png}\n\\end{minipage}",
+      "doc_id": "2_dataset_details",
+      "section_hierarchy": [],
+      "label_tags": [
+        "apx:dataset"
+      ],
+      "token_count": 200
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "3_results_1.1",
+      "target_id": "2_dataset_details_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:dataset"
+    },
+    {
+      "source_id": "3_results_2.1",
+      "target_id": "2_dataset_details_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:dataset"
+    }
+  ],
+  "stats": {
+    "num_nodes": 1,
+    "num_edges": 2
+  }
+}

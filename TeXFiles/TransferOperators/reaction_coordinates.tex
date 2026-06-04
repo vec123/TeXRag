@@ -1,0 +1,198 @@
+\documentclass{article}
+\usepackage{graphicx} 
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{bm}
+\usepackage{amsmath, amssymb} 
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage[utf8]{inputenc}
+
+
+\newcommand{\conceptproperty}[2]{%
+    \textbf{#1:} #2 \\
+}
+
+\newenvironment{textnode}[1]{%
+    \small\smallskip\noindent
+    \begin{tabular}{|p{0.95\textwidth}|}
+    \hline
+    \textbf{Concept ID:} #1 \\
+}{%
+    \\ \hline
+    \end{tabular}
+    \smallskip
+}
+
+\newenvironment{formulanode}[1]{%
+    \small\smallskip\noindent
+    \begin{tabular}{|p{0.95\textwidth}|}
+    \hline
+    \textbf{Concept ID:} #1 \\
+}{%
+    \\ \hline
+    \end{tabular}
+    \smallskip
+}
+
+
+\newcommand{\property}[2]{\textbf{#1:} #2 \\}
+
+
+\title{Metastable Sets}
+\author{vic-bayer }
+\date{May 2026}
+
+\begin{document}
+
+\maketitle
+
+
+\begin{formulanode}{Reaction Coordinate Projections}
+\conceptproperty{Category}{Dimensionality Reduction / Statistical Mechanics}
+\conceptproperty{Description}{Projecting high-dimensional state space $X$ onto a low-dimensional manifold $R$ using a coordinate map $\xi: X \to R$.}
+\hrulefill \medskip
+
+1. The Projection Operator: Given a reaction coordinate $\xi(x)$, we define the coordinate projection $\Pi_\xi$ as the conditional expectation of a function $f$ onto the level sets $L_z = \{x \in X : \xi(x) = z\}$:$$ \Pi_\xi f(z) = \mathbb{E}[f(x) | \xi(x) = z] $$This operator represents the best approximation of $f$ that is constant along the level sets of $\xi$.
+
+2. The Coarea Formula: To relate integrals over the full state space $X$ to the reaction coordinate $z$, we use the coarea formula:$$ \int_X f(x) \, dx = \int_{\text{Im}(\xi)} \int_{L_z} f(x) \, \|\nabla \xi(x)\|^{-1} \, d\sigma(x) \, dz $$where $d\sigma(x)$ is the surface measure on $L_z$. This allows us to calculate the marginal distribution (the density of the reaction coordinate) by integrating out all degrees of freedom orthogonal to the level sets.
+
+3. Free Energy and Potential of Mean Force: When $\xi$ is the first component of $x$, the associated free energy $F(z)$ is given by:$$ F(z) = -\epsilon \log \rho_\xi(z) $$where $\rho_\xi(z)$ is the marginal density. This $F(z)$ acts as an effective potential in the reduced space, known as the Potential of Mean Force (PMF).
+\end{formulanode}
+
+\begin{formulanode}{Committor Functions: Optimal Dimensionality Reduction}
+\conceptproperty{Category}{Transition Path Theory}
+\conceptproperty{Description}{Defining the optimal reaction coordinate $\xi^*$ that renders the coarse-grained dynamics closed.}
+\hrulefill \medskip
+
+1. The Problem of Dynamic Coarse-Graining: For a general reaction coordinate $\xi(x)$, the reduced dynamics $d\xi_t = \dots$ depends on the full state $x$ (it is not closed), making it impossible to predict long-term behavior from $\xi$ alone.
+
+2. The Committor Optimality: If $\xi = q$ (the committor function, where $q(x)$ is the probability of hitting set $B$ before $A$), the dynamics simplifies significantly:$$ dq_t = \nabla q(x) \cdot dW_t $$Since $\mathcal{L}_{\text{Diff}} q = 0$ (harmonic property), the deterministic drift vanishes.
+
+3. Artificial Time Transformation: By performing a change of time $\tau(t) = \int_0^t \|\nabla q(x_s)\|^2 \, ds$, the process becomes:$$ dq_\tau = dW_\tau $$This is a closed equation in the reaction coordinate space. The committor $q$ is therefore the "optimal" coordinate because it fully captures the transition dynamics without requiring information from the orthogonal (fast) degrees of freedom.
+
+4. Physical Limitation: While mathematically optimal, this is often "hypothetically practical." Computing $q(x)$ globally is numerically prohibitive, and the closed dynamics are defined in artificial time, requiring an additional mapping to recover real-time kinetics.
+\end{formulanode}
+
+\begin{formulanode}{Kinetic Coarse-Graining}
+\conceptproperty{Category}{Non-Equilibrium Statistical Mechanics}
+\conceptproperty{Description}{Reconstructing physical time kinetics from reaction coordinate projections.}
+
+\hrulefill \medskip
+
+1. The Averaging Principle: 
+Since the exact committor dynamics $dq_t = \nabla q \cdot dW_t$ lack a time-scale mapping, we use the local average of the squared gradient to recover physical kinetics:$$ \tilde{D}(z)^2 = \mathbb{E}[\|\nabla q\|^2 | q = z] $$This approximates the dynamics as:$$ dz_t = \tilde{D}(z) \, dW_t $$
+
+2. Practical Utility: This approximation enables the computation of Mean First Passage Times (MFPT) between level sets. It bridges the gap between static equilibrium properties (like the free energy surface) and long-term dynamical transitions.
+
+3. Critical Bottlenecks:
+
+Separation of States: If the chosen coordinate $\xi$ does not have a level set that effectively separates the metastable sets, the transition process is invisible in the reduced space.
+
+Boundary Sensitivity: The dynamical description relies entirely on the choice of the reactant and product states; if these states are poorly defined, the reaction coordinate cannot capture the emergent long-term dynamical behavior.
+\end{formulanode}
+
+
+\begin{formulanode}{The Committor: Optimal Reaction Coordinate}
+\conceptproperty{Category}{Transition Path Theory / Dynamical Systems}
+\conceptproperty{Description}{The committor function $q(x)$ as the unique scalar coordinate that yields closed, time-reversible dynamics.}
+\hrulefill \medskip
+
+1. The Closure Problem: For an arbitrary reaction coordinate $\xi(x)$, the reduced dynamics $d\xi_t = \dots$ generally depends on the full state $x$. It is not "closed" because the fast, orthogonal degrees of freedom continuously exert influence on the slow evolution, leading to memory effects.
+
+2. Committor Optimality: The committor $q(x)$—the probability of reaching state $B$ before state $A$—is unique because it satisfies the harmonic equation $\mathcal{L}_{\text{Diff}} q = 0$. Applying Itô’s lemma to $q(x_t)$ yields:$$ dq_t = \nabla q(x) \cdot dW_t $$Crucially, the deterministic drift vanishes. By transforming physical time $t$ to an artificial time $\tau(t) = \int_0^t \|\nabla q(x_s)\|^2 \, ds$, the process becomes:$$ dq_\tau = dW_\tau $$This is a closed Brownian motion in the reaction coordinate space. No information about the full state $x$ is required to predict the future of $q$.
+\end{formulanode}
+
+\begin{formulanode}{Limitations of Committor-Based Coarse-Graining}
+\conceptproperty{Category}{Transition Path Theory / Numerical Analysis}
+\conceptproperty{Description}{Practical bottlenecks in applying the committor as a reaction coordinate.}
+\hrulefill \medskip
+
+1. Loss of State Information (Reconstruction)The reduction $q(x) \to z$ is a many-to-one mapping. There is no unique way to reconstruct the full state $x$ from the scalar value $q(x)$, meaning we lose all structural details of the metastable sets $S_A$ and $S_B$.
+
+2. The "Artificial Time" Gap: 
+The elegant closed dynamics $dq_\tau = dW_\tau$ exist in artificial time. To recover physical kinetics, we must approximate the diffusion coefficient $\tilde{D}(z)$ via averaging:$$ \tilde{D}(z)^2 = \mathbb{E}[\|\nabla q\|^2 | q = z] $$The resulting dynamics $dz_t = \tilde{D}(z) \, dW_t$ is an approximation—it is not equivalent to the full dynamics. While useful for computing Mean First Passage Times (MFPT), it does not perfectly replicate the transition pathway.
+
+3. The Numerical and Structural Bottleneck:
+Computational Cost: The committor is notoriously difficult to compute precisely in high dimensions. It requires solving a partial differential equation (PDE) with boundary conditions that are often unknown a priori.
+
+Separation Failure: 
+If the chosen reactant/product states ($A$ and $B$) are not physically connected by a sequence of level sets $L_z$, the transition process is effectively invisible to the reaction coordinate.
+
+Hypothetical Practicality: Because of these issues, the committor remains the "gold standard" for theoretical analysis, while practical applications often rely on estimators or neural-network approximations (like VAMPnets or VAEs) to bypass the need for exact computation.\end{formulanode}
+
+
+
+\begin{formulanode}{Autoencoders for Reaction Coordinate Discovery}
+\conceptproperty{Category}{Machine Learning / Molecular Dynamics}
+\conceptproperty{Operators}{Encoder $\mathcal{E}$, Decoder $\mathcal{D}$}
+\conceptproperty{Description}{Using neural networks to map high-dimensional state space $X$ onto a latent space $Z$ that acts as a kinetically relevant reaction coordinate.}
+\hrulefill \medskip1. 
+
+The Dimensionality Reduction Problem:
+
+In MD, we seek a non-linear mapping $\xi: X \to Z$ where $\text{dim}(Z) \ll \text{dim}(X)$. 
+Standard unsupervised techniques (PCA, Autoencoders) minimize reconstruction error, but this often keeps the "fast" coordinates (e.g., thermal vibrations) and discards the "slow" kinetic information.
+
+2. The Kinetic Shift: Variational vs. Standard:
+
+To discover a kinetically meaningful coordinate, the objective function must change:
+
+Standard Autoencoder: Minimizes $\|x - \mathcal{D}(\mathcal{E}(x))\|^2$. This captures geometry, not physics. 
+
+Variational Autoencoder (VAE): Learns a probabilistic mapping $p(z|x)$. The latent space acts as a bottleneck, naturally regularized by the KL-divergence, which is excellent for exploring complex energy landscapes.
+
+Kinetic VAEs (e.g., RAVE, SPIB): These adapt the VAE structure by modifying the loss function:
+
+Time-Lagged Loss: The latent representation $z_t$ is trained to predict the future state $z_{t+\tau}$. This forces the bottleneck to discard coordinates that fluctuate rapidly (fast modes) and retain those that are persistent (slow modes).
+
+3. The Variational Advantage:
+
+Regularization: The latent space of a VAE is structured. This prevents the "overfitting" of transition states and ensures a smooth, continuous reaction coordinate that facilitates free-energy surface estimation.
+
+Generative Power: Once the RC is learned, the VAE can generate configurations along the transition path, effectively "sampling" the committor surface which is otherwise difficult to access.
+
+4. The Optimal Goal:
+
+Approximating the Committor: The objective of any neural RC is to approximate the committor function $q(x)$.
+
+Neural networks (via the VAE bottleneck) solve this by:
+
+Compressing: Reducing high-dimensional noise.Harmonic Projection: Training the network such that the latent variable $z$ satisfies the eigenvalue problem $\mathcal{L}z = 0$, aligning the RC with the slowest-decaying modes of the transfer operator.
+
+Summary: A VAE is an ideal architecture for RC discovery because it combines non-linear compression (mapping complex protein motions to a coordinate) with information-theoretic bottlenecks (forcing the model to keep only the slowest, most predictive signals). While a standard AE can find a coordinate, a Kinetic VAE ensures that coordinate is physically robust, representing progress along the metastable transition manifold.
+
+\end{formulanode}
+
+
+\begin{formulanode}{Koopman Variational Autoencoders (KoVAE)}\conceptproperty{Category}{Dynamical Systems / Generative Modeling}\conceptproperty{Operators}{Koopman Operator $\mathcal{K}$, Encoder $\mathcal{E}$, Decoder $\mathcal{D}$}
+\conceptproperty{Description}{Learning a latent space where non-linear molecular dynamics become globally linear.}
+\hrulefill \medskip
+
+1. The Koopman ParadigmThe Koopman operator $\mathcal{K}$ lifts non-linear system dynamics into an infinite-dimensional space where evolution is linear.
+
+The Goal: Find a non-linear mapping (the Encoder $\mathcal{E}$) that transforms the atomic configuration $x_t$ into a latent variable $z_t$ such that:$$ z_{t+\tau} \approx \mathbf{A} z_t $$where $\mathbf{A}$ is a finite-dimensional matrix approximation of the Koopman operator.
+
+2. Why VAEs? (The "Variational" Benefit)
+Stochasticity: Standard Koopman estimators (like DMD) are deterministic and struggle with the noise inherent in molecular trajectories. VAEs treat the latent space as a distribution $q(z|x)$, allowing the model to naturally account for thermal fluctuations and the probabilistic nature of transitions.
+
+Latent Dynamics: A Koopman VAE replaces the standard VAE prior with a linear transition model. Instead of assuming $z$ follows a static Gaussian prior, it assumes $z_{t+\tau}$ is generated from a linear transformation of $z_t$.
+
+3. Training ObjectiveThe loss function combines two worlds:
+
+Reconstruction Loss: Ensures the Decoder $\mathcal{D}$ can recover the atomistic structure from the latent space (Spatial Fidelity).
+
+Koopman Loss: Measures the deviation from linearity in the latent space, often implemented as:$$ L_{\text{Koopman}} = \|z_{t+\tau} - \mathbf{A}z_t\|^2 $$
+This forces the encoder to organize the latent space $z$ such that the system's "slow" evolution—the conformational changes—is described by simple matrix multiplication.
+
+4. Physical Significance for MD
+
+Interpretability: Since $\mathbf{A}$ is a linear operator, its eigenvalues and eigenvectors are directly related to the metastable states and transition rates of your molecule (the spectral decomposition discussed in your earlier nodes).
+Reduced Dimension: The bottleneck of the VAE ensures that only the relevant slow-mode information is used to define the Koopman operator, effectively filtering out the "fast" vibrational noise that would otherwise pollute a standard Koopman approximation.
+Summary: A Koopman VAE is essentially a physically-constrained generative model. It uses the VAE architecture to extract the "best" non-linear reaction coordinates and enforces a Koopman structure to ensure those coordinates evolve according to the system's slow, kinetic timescales. It is effectively a way to learn the committor-like dynamics automatically from simulation data.
+\end{formulanode}
+
+
+\end{document}

@@ -1,0 +1,43 @@
+\begin{tikzpicture}[
+    layer/.style={
+        rectangle,
+        draw=black,
+        very thick,
+        minimum width=2cm,
+        align=center,
+        rounded corners
+    },
+    arrow/.style={
+        ->,
+        >=latex,
+        very thick
+    }
+]
+
+\node[layer,fill={rgb,1:red,0.5529411764705883;green,0.8274509803921568;blue,0.7803921568627451},draw={rgb,1:red,0.49411764705882355;green,0.7411764705882353;blue,0.7019607843137254}] (x_i00) at (-4.6,0.0) {$x_i$};
+\node[layer,fill={rgb,1:red,0.5529411764705883;green,0.8274509803921568;blue,0.7803921568627451},draw={rgb,1:red,0.49411764705882355;green,0.7411764705882353;blue,0.7019607843137254}] (x_i101) at (-2.3,0.0) {$x_{i+1}$};
+\node[layer,fill={rgb,1:red,0.5529411764705883;green,0.8274509803921568;blue,0.7803921568627451},draw={rgb,1:red,0.49411764705882355;green,0.7411764705882353;blue,0.7019607843137254}] (dots02) at (0.0,0.0) {$\dots$};
+\node[layer,fill={rgb,1:red,0.5529411764705883;green,0.8274509803921568;blue,0.7803921568627451},draw={rgb,1:red,0.49411764705882355;green,0.7411764705882353;blue,0.7019607843137254}] (x_i503) at (2.3,0.0) {$x_{i+5}$};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (Conv16310) at (-1.15,-1.0) {Conv-16-3};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (BNReLU20) at (-1.15,-2.0) {BN-ReLU};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (PoolMax230) at (-1.15,-3.0) {Pool-Max-2};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (Conv32340) at (-1.15,-4.0) {Conv-32-3};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (BNReLU50) at (-1.15,-5.0) {BN-ReLU};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (PoolMax260) at (-1.15,-6.0) {Pool-Max-2};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (FC12870) at (-1.15,-7.0) {FC-128};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (BNReLU80) at (-1.15,-8.0) {BN-ReLU};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (FC490) at (-1.15,-9.0) {FC-4};
+\node[layer,fill={rgb,1:red,0.7450980392156863;green,0.7294117647058823;blue,0.8549019607843137},draw={rgb,1:red,0.6705882352941176;green,0.6549019607843137;blue,0.7686274509803922}] (h_i100) at (-1.15,-10.0) {$h_i$};
+\draw[arrow] (x_i00) -- (Conv16310);
+\draw[arrow] (x_i101) -- (Conv16310);
+\draw[arrow] (dots02) -- (Conv16310);
+\draw[arrow] (x_i503) -- (Conv16310);
+\draw[arrow] (Conv16310) -- (BNReLU20);
+\draw[arrow] (BNReLU20) -- (PoolMax230);
+\draw[arrow] (PoolMax230) -- (Conv32340);
+\draw[arrow] (Conv32340) -- (BNReLU50);
+\draw[arrow] (BNReLU50) -- (PoolMax260);
+\draw[arrow] (PoolMax260) -- (FC12870);
+\draw[arrow] (FC12870) -- (BNReLU80);
+\draw[arrow] (BNReLU80) -- (FC490);
+\draw[arrow] (FC490) -- (h_i100);\end{tikzpicture}

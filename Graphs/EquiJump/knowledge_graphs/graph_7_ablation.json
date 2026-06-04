@@ -1,0 +1,63 @@
+{
+  "doc_id": "7_ablation",
+  "nodes": [
+    {
+      "node_id": "7_ablation_1.1",
+      "text": "\\subsection{Additional TICA Free Energy Profiles}\n\\label{apx:tica-ablation}\n\n\\begin{figure}[H]\n    \\centering    \\includegraphics[height=0.82\\textheight]{figures/tica_ab.png}\n    \\caption{\\textbf{From disorder to order: Free Energy profiles on TIC1 and TIC2 for comparison model and EquiJump models with increasing capacity.} While the MLFF model remains close to basin states, EquiJump is biased to less ordered regions despite staying in the manifold, and instead becomes more stable with increasing capacity.}\n\\end{figure}",
+      "doc_id": "7_ablation",
+      "section_hierarchy": [],
+      "label_tags": [
+        "apx:tica-ablation"
+      ],
+      "token_count": 76
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "7_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:tica-ablation"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "7_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:tica-ablation"
+    },
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "7_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:tica-ablation"
+    },
+    {
+      "source_id": "3_results_5.1",
+      "target_id": "7_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:tica-ablation"
+    },
+    {
+      "source_id": "3_results_5.2",
+      "target_id": "7_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:tica-ablation"
+    },
+    {
+      "source_id": "3_results_5.2",
+      "target_id": "7_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:tica-ablation"
+    }
+  ],
+  "stats": {
+    "num_nodes": 1,
+    "num_edges": 6
+  }
+}

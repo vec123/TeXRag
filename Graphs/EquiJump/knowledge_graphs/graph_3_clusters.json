@@ -1,0 +1,50 @@
+{
+  "doc_id": "3_clusters",
+  "nodes": [
+    {
+      "node_id": "3_clusters_1.1",
+      "text": "\\subsection{Details on Enhanced Training Clusters}\n\\label{apx:clusters}\n\nTo choose clusters that are diverse and dynamically relevant for enhanced sampling in training, we perform K-means clustering on 2D TICA components and find 200 clusters for each protein. Figure \\ref{fig:clusters} visualizes cluster centers and the distribution of population sizes. \n\n\\begin{figure}[H]\n    \\centering\n    \\includegraphics[width=0.95\\linewidth]{figures/clusters.png}\n    \\caption{\\textbf{Cluster Centers and Distribution of Cluster Population Sizes}.}\n    \\label{fig:clusters}\n\\end{figure}",
+      "doc_id": "3_clusters",
+      "section_hierarchy": [],
+      "label_tags": [
+        "apx:clusters",
+        "fig:clusters"
+      ],
+      "token_count": 76
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "3_results_1.1",
+      "target_id": "3_clusters_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References fig:clusters"
+    },
+    {
+      "source_id": "3_results_1.1",
+      "target_id": "3_clusters_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:clusters"
+    },
+    {
+      "source_id": "3_results_2.1",
+      "target_id": "3_clusters_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References fig:clusters"
+    },
+    {
+      "source_id": "3_results_2.1",
+      "target_id": "3_clusters_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:clusters"
+    }
+  ],
+  "stats": {
+    "num_nodes": 1,
+    "num_edges": 4
+  }
+}

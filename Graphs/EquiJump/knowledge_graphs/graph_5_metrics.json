@@ -1,0 +1,187 @@
+{
+  "doc_id": "5_metrics",
+  "nodes": [
+    {
+      "node_id": "5_metrics_1.1",
+      "text": "\\subsection{Metrics}\n\\label{apx:metrics}\n\nIn partiular we use the following metrics for assessment as commonly used for protein dynamics analysis:\n\n\\paragraph{TICs (Time-lagged Independent Components):}\nDerived from Time-lagged Independent Component Analysis (TICA), TICs project molecular dynamics data into a reduced-dimensional space that emphasizes slow collective motions \\citep{perez2013identification}. We fit TICA on ground truth and project samples to make comparisons. We consider the two main TIC components for our metrics. For embedding our proteins for TICA, we use a distance matrix considering only C$_\\alpha$ positions. We use lagtime of 2ns. \n\n\\paragraph{RMSD (Root Mean Square Deviation):}\nRMSD measures the average deviation of atomic positions from a reference structure:\n\\begin{equation}\n    \\text{RMSD} = \\sqrt{\\frac{1}{N} \\sum_{i=1}^N \\|\\mathbf{x}_i^{\\text{model}} - \\mathbf{x}_i^{\\text{ref}}\\|^2},\n\\end{equation}\nwhere \\(N\\) is the number of atoms. We align $\\mathbf C_\\alpha$ backbone samples to reference crystal structure and measure the resulting RMSD for obtaining our metric.\n\n\\paragraph{GDT (Global Distance Test):}\nGDT quantifies the fraction of residues within specific distance thresholds of the reference structure:\n\\begin{equation}\n    \\text{GDT} = \\frac{1}{4} \\sum_{d \\in \\{1, 2, 4, 8\\}} \\frac{\\text{\\# of residues within } d \\, \\text{Å}}{\\text{total residues}},\n\\end{equation}\nand is used in protein structure alignment \\citep{zemla2003lga}. We align the $\\mathbf C_\\alpha$ of our structures to reference crystal structure and measure GDT for obtaining our reported values.\n\n\\paragraph{RG (Radius of Gyration):}\nThe compactness of a protein structure is measured as:\n\\begin{equation}\n    R_g = \\sqrt{\\frac{\\sum_{i=1}^N m_i \\|\\mathbf{x}_i - \\mathbf{x}_{\\text{COM}}\\|^2}{\\sum_{i=1}^N m_i}},\n\\end{equation}\nwhere \\(m_i\\) and \\(\\mathbf{x}_i\\) are the mass and position of atom \\(i\\), and \\(\\mathbf{x}_{\\text{COM}}\\) is the center of mass.\n\n\\paragraph{FNC (Fraction of Native Contacts):}\nFNC evaluates the fraction of interatomic contacts preserved from the reference structure:\n\\begin{equation}\n    \\text{FNC} = \\frac{\\text{\\# of native contacts in the sample}}{\\text{\\# of native contacts in the reference crystal}}.\n\\end{equation}\nThis metric highlights native structure preservation \\citep{best2013native}.\n\\newline\n\\newline",
+      "doc_id": "5_metrics",
+      "section_hierarchy": [],
+      "label_tags": [
+        "apx:metrics"
+      ],
+      "token_count": 377
+    },
+    {
+      "node_id": "5_metrics_2.1",
+      "text": "\\paragraph{TICs (Time-lagged Independent Components):}\nDerived from Time-lagged Independent Component Analysis (TICA), TICs project molecular dynamics data into a reduced-dimensional space that emphasizes slow collective motions \\citep{perez2013identification}. We fit TICA on ground truth and project samples to make comparisons. We consider the two main TIC components for our metrics. For embedding our proteins for TICA, we use a distance matrix considering only C$_\\alpha$ positions. We use lagtime of 2ns.",
+      "doc_id": "5_metrics",
+      "section_hierarchy": [
+        "Metrics"
+      ],
+      "label_tags": [],
+      "token_count": 88
+    },
+    {
+      "node_id": "5_metrics_3.1",
+      "text": "\\paragraph{RMSD (Root Mean Square Deviation):}\nRMSD measures the average deviation of atomic positions from a reference structure:\n\\begin{equation}\n    \\text{RMSD} = \\sqrt{\\frac{1}{N} \\sum_{i=1}^N \\|\\mathbf{x}_i^{\\text{model}} - \\mathbf{x}_i^{\\text{ref}}\\|^2},\n\\end{equation}\nwhere \\(N\\) is the number of atoms. We align $\\mathbf C_\\alpha$ backbone samples to reference crystal structure and measure the resulting RMSD for obtaining our metric.",
+      "doc_id": "5_metrics",
+      "section_hierarchy": [
+        "Metrics",
+        "TICs (Time-lagged Independent Components):"
+      ],
+      "label_tags": [],
+      "token_count": 67
+    },
+    {
+      "node_id": "5_metrics_4.1",
+      "text": "\\paragraph{GDT (Global Distance Test):}\nGDT quantifies the fraction of residues within specific distance thresholds of the reference structure:\n\\begin{equation}\n    \\text{GDT} = \\frac{1}{4} \\sum_{d \\in \\{1, 2, 4, 8\\}} \\frac{\\text{\\# of residues within } d \\, \\text{Å}}{\\text{total residues}},\n\\end{equation}\nand is used in protein structure alignment \\citep{zemla2003lga}. We align the $\\mathbf C_\\alpha$ of our structures to reference crystal structure and measure GDT for obtaining our reported values.",
+      "doc_id": "5_metrics",
+      "section_hierarchy": [
+        "Metrics",
+        "RMSD (Root Mean Square Deviation):"
+      ],
+      "label_tags": [],
+      "token_count": 85
+    },
+    {
+      "node_id": "5_metrics_5.1",
+      "text": "\\paragraph{RG (Radius of Gyration):}\nThe compactness of a protein structure is measured as:\n\\begin{equation}\n    R_g = \\sqrt{\\frac{\\sum_{i=1}^N m_i \\|\\mathbf{x}_i - \\mathbf{x}_{\\text{COM}}\\|^2}{\\sum_{i=1}^N m_i}},\n\\end{equation}\nwhere \\(m_i\\) and \\(\\mathbf{x}_i\\) are the mass and position of atom \\(i\\), and \\(\\mathbf{x}_{\\text{COM}}\\) is the center of mass.",
+      "doc_id": "5_metrics",
+      "section_hierarchy": [
+        "Metrics",
+        "GDT (Global Distance Test):"
+      ],
+      "label_tags": [],
+      "token_count": 54
+    },
+    {
+      "node_id": "5_metrics_6.1",
+      "text": "\\paragraph{FNC (Fraction of Native Contacts):}\nFNC evaluates the fraction of interatomic contacts preserved from the reference structure:\n\\begin{equation}\n    \\text{FNC} = \\frac{\\text{\\# of native contacts in the sample}}{\\text{\\# of native contacts in the reference crystal}}.\n\\end{equation}\nThis metric highlights native structure preservation \\citep{best2013native}.\n\\newline\n\\newline",
+      "doc_id": "5_metrics",
+      "section_hierarchy": [
+        "Metrics",
+        "RG (Radius of Gyration):"
+      ],
+      "label_tags": [],
+      "token_count": 57
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "3_results_1.2",
+      "target_id": "5_metrics_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:metrics"
+    },
+    {
+      "source_id": "3_results_4.1",
+      "target_id": "5_metrics_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:metrics"
+    },
+    {
+      "source_id": "5_metrics_1.1",
+      "target_id": "5_metrics_2.1",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "5_metrics_3.1",
+      "target_id": "5_metrics_4.1",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "5_metrics_4.1",
+      "target_id": "5_metrics_5.1",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "5_metrics_5.1",
+      "target_id": "5_metrics_6.1",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "5_metrics_1.1",
+      "target_id": "5_metrics_2.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: extends"
+    },
+    {
+      "source_id": "5_metrics_1.1",
+      "target_id": "5_metrics_3.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "5_metrics_1.1",
+      "target_id": "5_metrics_4.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "5_metrics_2.1",
+      "target_id": "5_metrics_4.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: NONE"
+    },
+    {
+      "source_id": "5_metrics_2.1",
+      "target_id": "5_metrics_5.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: NONE"
+    },
+    {
+      "source_id": "5_metrics_3.1",
+      "target_id": "5_metrics_4.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "5_metrics_3.1",
+      "target_id": "5_metrics_5.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: NONE"
+    },
+    {
+      "source_id": "5_metrics_3.1",
+      "target_id": "5_metrics_6.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: NONE"
+    },
+    {
+      "source_id": "5_metrics_4.1",
+      "target_id": "5_metrics_5.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    },
+    {
+      "source_id": "5_metrics_4.1",
+      "target_id": "5_metrics_6.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: contrasts"
+    }
+  ],
+  "stats": {
+    "num_nodes": 6,
+    "num_edges": 16
+  }
+}

@@ -1,0 +1,50 @@
+
+\subsection{Brownian Dynamics in Protein-Solvent Systems and Connection to Stochastic Interpolants}
+\label{apx:bd}
+In the study of molecular dynamics of proteins immersed in solvents, it is crucial to account for the interactions between the proteins and the surrounding fluid. Proteins in a solvent experience random collisions with solvent molecules, leading to stochastic behavior that can be effectively modeled using Brownian dynamics \citep{ermak1978brownian}. This approach captures the random motion arising from thermal fluctuations and solvent effects, providing a realistic depiction of protein behavior in biological environments.
+
+Generalized frictional interactions among the particles can be incorporated into the Langevin equation through a friction tensor $\mathbf{R}$ \citep{schlick2010molecular}. This tensor accounts for the action of the solvent on the particles and modifies the Langevin equation to:
+
+\begin{equation} \label{eq:force} \mathbf{M} \ddot{\mathbf{X}}(t) = -\nabla E(\mathbf{X}(t)) - \mathbf{R} \dot{\mathbf{X}}(t) + \mathbf{W}(t), 
+\end{equation}
+
+where $\mathbf{M}$ is the mass matrix, $\mathbf{X}(t)$ represents the particle positions at time $t$, $E(\mathbf{X}(t))$ is the potential energy, and $\mathbf{W}(t)$ is a random force representing thermal fluctuations from the solvent. The mean and covariance of the random force $\mathbf{W}(t)$ are given by:
+
+\begin{equation} \langle \mathbf{W}(t) \rangle = 0, \quad \langle \mathbf{W}(t) \mathbf{W}(t')^T \rangle = 2 k_B T \mathbf{R} \delta(t - t'), \end{equation}
+
+where $k_B$ is Boltzmann's constant, $T$ is the temperature, and $\delta(t - t')$ is the Dirac delta function. This relation is based on the fluctuation-dissipation theorem, a fundamental result that connects the friction experienced by a particle to the fluctuations of the random force acting upon it, assuming the particle is undergoing random motion around thermal equilibrium.
+
+This description ensures that the ensemble of trajectories generated from Eq. \ref{eq:force} is governed by the Fokker-Planck equation, a partial differential equation that describes the evolution of the probability density function of a particle's position and momentum in phase space during diffusive motion.
+
+
+In this context, the random force $\mathbf{W}(t)$ is modeled as white noise with no intrinsic timescale. The inertial relaxation times, given by the inverses of the eigenvalues of the matrix $\mathbf{M}^{-1} \mathbf{R}$, define the characteristic timescale of the thermal motion. When these inertial relaxation times are short compared to the timescale of interest, it is appropriate to neglect inertia in the governing equation, effectively discarding the acceleration term by assuming $\mathbf{M} \ddot{\mathbf{X}}(t) \approx 0$. Under this approximation, Eq.~\ref{eq:force} simplifies to the Brownian dynamics form:
+
+\begin{equation} \label{eq:bd} \dot{\mathbf{X}}(t) = -\mathbf{R}^{-1} \nabla E(\mathbf{X}(t)) + \mathbf{R}^{-1} \mathbf{W}(t). \end{equation}
+
+This simplification reflects that solvent effects are sufficiently strong to render inertial forces negligible, resulting in motion that is predominantly Brownian and stochastic in nature. This description is particularly effective for modeling very large, dense systems whose conformations in solution are continuously and significantly altered by the fluid flow in their environment.
+
+To stably evolve Brownian dynamics \cref{eq:bd} over time, small integration steps are usually required due to the stiffness of the physical manifold. Molecular systems exhibit a wide range of timescales: fast atomic motions such as bond vibrations and thermal fluctuations occur on the order of femtoseconds, while slower conformational shifts and larger-scale rearrangements may take place over much longer periods. These necessitate small time steps to accurately capture the system's rapid changes without numerical instability. In contrast, Stochastic Interpolants \cref{eqn:sde-sampling}, while also following the form of \cref{eq:bd}, enable smoothing of the data manifold by convolution with small Gaussian perturbations. This leads to a latent representation that is robust to noise, allowing for larger integration steps. The smoother manifold helps overcome local energy barriers and navigate the broader conformational landscape more efficiently, making it possible to simulate molecular dynamics on extended timescales without losing stability.
+
+
+% By observing Eq. \ref{eq:bd}, we notice a similar functional form to the stochastic interpolant-based sampling equation Eq. \ref{eqn:sde-sampling}, highlighting a connection between Brownian dynamics and stochastic interpolants. This similarity suggests that techniques developed for Brownian dynamics can inform and enhance methods involving stochastic interpolants, providing a bridge between molecular dynamics and advanced sampling techniques.
+
+
+
+
+
+% \begin{itemize}
+% \item Auto-Correlation Function (ACF) of different properties over time as described in \citep{ormeno2024convergence}:
+% The normalized ACF for a given property \( R(t) \), such as a particular distance, is defined as:
+
+% \begin{equation}
+% C(\Delta, t) = \frac{C'(\Delta, t)}{C'(0, t)}
+% \end{equation}
+
+% \begin{equation}
+% C'(\Delta, t) = \frac{1}{t - \Delta} \int_0^{t-\Delta} \delta R(t') \delta R(t' + \Delta) \, dt',
+% \end{equation}
+
+% where \( \delta R(t) = R(t) - \langle R \rangle \), \(\Delta\) represents the lag time, and \( t \) is the total duration of the trajectory. The ACF helps in understanding how points in a time series relate to those that occur at a later time, \(\Delta\), on average. By varying \(\Delta\), one can construct a function to observe how the relationship evolves with lag time. A high value of \( C(\Delta, t) \) for a given \( t \) implies that the current and lagged points are highly similar, while a low value suggests weaker correlations between them. For dynamic processes, such as the time evolution of residues in a protein, properties measured at nearby time points are expected to change slowly, whereas measurements taken far apart in time will show greater differences. As a result, \( C(\Delta, t) \) tends to decrease as \(\Delta\) increases. Conversely, in a random process, no correlation is expected between points regardless of their temporal separation, leading to a vanishing ACF for all \(\Delta\). Thus, the ACF serves as an indicator of the memory of a process.
+% \item calculate the decorrelation curve as a function of simulation time.
+
+% \end{itemize}

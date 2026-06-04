@@ -1,0 +1,18 @@
+\section{Related Work}
+
+
+
+\label{related_work}
+
+Recent advances in protein modeling through deep learning have led to the development of several models capable of replicating MD trajectories. \citep{wang2019machine, husic2020coarse} introduced supervised models trained through direct force matching, demonstrating their ability to transfer simulations acros different proteins. While most common MD learning approaches are trained on forces \citep{satorras2021n, batatia2022mace}, these methods are often limited to short time steps. Methods like \citep{du2024doob} can help sample the transition path between two states, but rely on existing potentials. Several recent approaches reconstruct generic trajectories without forces. Many of them are based on an equivariant backbone: \citep{xu2023eqmotionequivariantmultiagentmotion} and \citep{wu2023equivariant} both directly predict the next configuration based on several previous steps, and have been applied to general tasks as well as MD simulations. The latter was tested on a small protein dataset and shown to reconstruct deterministic motion.
+Other equivariant models use diffusion to match distributions: \citep{han2024geometric} aims at modeling the whole trajectory and can reconstruct MD, while \citep{luo2024bridginggeometricstatesgeometric} specializes on tasks such as structural relaxation.
+\citep{zhang2024trajectory} is based on flow matching and predicts the next configuration from previous frames, but was not applied to MD tasks. EquiJump is similar to these approaches, instead drawing on Two-Sided Stochastic Interpolants and specialized for protein dynamics. 
+
+Drawing on coarse-graining and force matching, \citep{majewski2023machine} implements a unified transferable model for multiple proteins. \citep{fu2023simulate} learns 
+to predict accelerated, coarse grained dynamics of polymers with GNNs. \citep{K_hler_2023} utilizes Normalizing Flows \citep{gabrie2022adaptive} for coarse grained force-matching, while \citep{arts2023two} builds upon Denoising Diffusion Probabilistic Models (DDPM) \citep{ho2020denoising} through Graph Transformers \citep{shi2020masked, alma9935262359806761}. These approaches focus heavily on coarse-grained representations, which limit their ability to simulate the full complexity of protein dynamics at the all-atom level. In contrast, EquiJump operates directly at the all-atom scale, achieving efficiency through SO(3)-equivariant neural networks for processing residue representation. 
+
+Recent models have proposed generating samples from a prior distribution while conditioning on an initial configuration. Timewarp \citep{timewarp} enhances MCMC sampling with conditional normalizing flows, while ITO \citep{ito} uses a PaiNN-based network \citep{schütt2021equivariant} to learn a conditional diffusion model for next-step prediction. Similarly, F$^3$low \citep{li2024f3low} employs FramePred \citep{yim2023se3} and Optimal Transport Guided Flow Matching \citep{zheng2023guided}. Finally, \citep{jing24generative} applies one-sided stochastic interpolants \citep{ma2024sit} to interpolate or extrapolate molecular configurations. These approaches rely on transforming Gaussian priors via stochastic (SDE) or ordinary differential equations (ODE), where the prior often lies far from the true data distribution. Instead, EquiJump uses two-sided stochastic interpolants to directly bridge trajectory snapshots, leveraging the configuration proximity of consecutive timesteps and  enabling a transport that stays close to physical states (Figure \ref{fig:transports}; Appendix \ref{apx:bd}).
+
+
+
+

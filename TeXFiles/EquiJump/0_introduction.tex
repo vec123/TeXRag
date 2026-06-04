@@ -1,0 +1,24 @@
+\section{Introduction}
+
+Proteins are the workhorses of the cell, and simulating their dynamics is critical to biological discovery and drug design \citep{karplus2005molecular}. Molecular Dynamics (MD) simulation is an important tool that leverages physics for time evolution, enabling precise exploration of the conformational space of proteins \citep{hollingsworth2018molecular}. However, sampling with physically-accurate molecular potentials requires small integration time steps, often making the simulation of phenomena at relevant biological timescales prohibitive \citep{lane2013milliseconds}. To tackle this challenge, several studies have adopted deep learning models to capture surrogates of MD potentials and dynamics \citep{noe2020machine, durumeric2023machine, arts2023two}. More recent works \citep{ito, li2024f3low, jing24generative} have proposed to use deep learning-based simulators trained on long-interval snapshots of MD trajectories to predict future states given some starting configuration. These models draw from neural transport models \citep{ho2020denoising, lipman2022flow}, learning a conditional or guided bridge between a prior distribution ($\rho_0 = \mathcal N$) and the target data manifold of simulation steps ($\rho_1 = \rho_{\textrm{data}}$).
+
+In contrast, the recent paradigm of Stochastic Interpolants \citep{albergo2023stochastic, albergo2023building} provides a method for directly bridging distinct arbitrary distributions. In this work, we utilize this framework and introduce \textbf{EquiJump}, a Two-Sided Stochastic Interpolant model which bridges between long-interval timesteps of protein simulation directly (Figure \ref{fig:main}). EquiJump is SO(3)-equivariant and simulates all heavy atoms directly in 3D. We train a transferable model on 12 fast-folding proteins \citep{majewski2023machine, lindorff2011fast} and successfully recover their dynamics. Our main contributions are as follows:
+\begin{itemize}
+    \item We extend the Two-Sided Stochastic Interpolants framework to simulate the dynamics of three-dimensional representations. By training on trajectory data, our approach directly leverages the close relationship between consecutive timesteps.
+    \item We benchmark our model against existing generative frameworks for simulating the long-time dynamics of a large protein, demonstrating the increased accuracy and parameter efficiency of our approach. 
+    \item We train \textit{transferable} simulators for capturing the dynamics of 12 fast-folding proteins, comparing it to existing force-field model, ablating the impact of model complexity on simulation quality, and evaluating the trade-off between sampling speed and accuracy.
+\end{itemize}
+
+
+\definecolor{lightgrey}{rgb}{0.93, 0.93, 0.93}
+
+% \citep{, glielmo2021unsupervised, durumeric2023machine}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{interpolants.png}
+    \caption{\textbf{Direct bridging of 3D Protein Simulation}: EquiJump runs an stochastic interpolants-based transport on 3D coordinates and geometric features to generate future time frames from an initial state. \colorbox{ultragray}{Gray boxes} depict transport across the latent space, which takes Gaussian perturbations and uses learned noise and drift to transform all-atom proteins across time and 3D space. }
+    \label{fig:main}
+\end{figure}
+

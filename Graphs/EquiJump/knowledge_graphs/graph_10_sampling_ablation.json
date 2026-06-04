@@ -1,0 +1,44 @@
+{
+  "doc_id": "10_sampling_ablation",
+  "nodes": [
+    {
+      "node_id": "10_sampling_ablation_1.1",
+      "text": "\\subsection{Sampling Parameters Ablation}\n\\label{apx:sampling-params}\n\nWe study the impact of changing sampling hyperparameters $\\epsilon(\\tau)$ and $d\\tau$ in the quality of long-term dynamics generation. For that, we train a model for simulating the dynamics of fast-folding protein Chignolin. We parameterize our model with $H=32$ and train it for $120k$ steps with batch size 512. We consider scale of noising parameter $\\epsilon(\\tau)=\\{0.1, 0.3, 0.5, 1.0, 2.0, 3.0, 10.0\\}$ and number of steps in integration $(1/d\\tau) = \\{30, 50, 75, 100, 150, 200, 300\\}$. For each, we sample 300 trajectories of 500 steps (50 ns). As above, we reweight metrics through MSM based on TICA-clusters to estimate values at equilibrium. In Figure \\ref{fig:sampling_curves}, we show the Jensen-Shannon Divergence (JS) between ground truth and samples obtained at different parameterizations of $\\epsilon$ and $d \\tau$. In Figure \\ref{fig:sampling_ablation}, we show the effects of hyperparamter variation on the (long-term reweighted) density of the first TIC components of samples. We observe that large variation ($=0.1, 10.0$) on $\\epsilon$ yields underperforming models. Notably, we observe that even with few steps ($30, 50, 75$) higher quality can be obtained through smaller $\\epsilon$ ($=0.5, 0.75$). Our results suggest that further investigation about the noising schedule $\\epsilon(\\tau)$ is a promising direction for increasing acceleration of high-quality simulation through fewer integration steps.\n\n\\begin{center}\n\\begin{figure}[H]\n    \\centering\n    \\includegraphics[width=0.85\\linewidth]{figures/sampling_curves.png}\n    \\caption{\\textbf{Effect of Sampling Parameters on Generation Quality}. We measure Jensen-Shannon divergence (JS) from reference of (reweighted) observable distributions (TIC1, TIC2 and RMSD)  across different sampling parameters $\\epsilon(\\tau)$ and $(1/d\\tau)$.}\n    \\label{fig:sampling_curves}\n\\end{figure}\n\\end{center}\n\\begin{center}\n\\begin{figure}[H]\n    \\centering\n    \\includegraphics[width=0.7\\linewidth]{figures/sampling_ab.png}\n    \\caption{\\textbf{Effect of Sampling Parameters on TIC profile}: we plot the density of the first TIC components of Chignolin with varying noise factor $\\epsilon(\\tau)$ and integration number of steps ($1/d \\tau$).} \n    \\label{fig:sampling_ablation}\n\\end{figure}\n\\end{center}",
+      "doc_id": "10_sampling_ablation",
+      "section_hierarchy": [],
+      "label_tags": [
+        "apx:sampling-params",
+        "fig:sampling_curves",
+        "fig:sampling_ablation"
+      ],
+      "token_count": 366
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "3_results_1.4",
+      "target_id": "10_sampling_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:sampling-params"
+    },
+    {
+      "source_id": "3_results_5.2",
+      "target_id": "10_sampling_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:sampling-params"
+    },
+    {
+      "source_id": "3_results_6.1",
+      "target_id": "10_sampling_ablation_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:sampling-params"
+    }
+  ],
+  "stats": {
+    "num_nodes": 1,
+    "num_edges": 3
+  }
+}

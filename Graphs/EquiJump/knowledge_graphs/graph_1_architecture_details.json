@@ -1,0 +1,128 @@
+{
+  "doc_id": "1_architecture_details",
+  "nodes": [
+    {
+      "node_id": "1_architecture_details_1.1",
+      "text": "\\subsection{Architecture Details}\n\nAlgorithms \\ref{alg:self-interaction}, \\ref{alg:spatial_conv}, \\ref{alg:dnn} describe the components of EquiJump. The Tensor Square operation in Alg. \\ref{alg:self-interaction} (line 1) is applied independently within each channel. The residual sum of Alg. \\ref{alg:dnn} (line 5) is only performed on the geometric features, since positions are fixed.\n\nTested models employ irreps of \\texttt{0e + 1e} across multiplicities $\\{32, 64, 128, 256\\}$. We only test conditional number of layers $L_{\\textrm{cond}} = 6$, and header number of layers $L_{\\textrm{header}} = 4$. Our experimentation indicates further scaling is a promising direction of research. For training the transferable model, we use $\\sigma^2_{\\mathbf P} = 3.0$ and $\\sigma^2_{\\mathbf V} = 1.0$. \n\nFor training all models we use the Adam optimizer \\citep{kingma2017adammethodstochasticoptimization} with linearly decreasing learning rate from $1\\times 10^{-2}$ to $1\\times 10^{-3}$ over 150k steps. We perform all training experiments on NVIDIA A100 machines with 2-4 GPUs.\n\nFor interpolant parameterization we use $I(\\tau, \\mathbf X_0, \\mathbf X_1) = (1-\\tau) \\mathbf X_0 + \\tau \\mathbf X_1 $, $\\gamma(\\tau)=\\sigma \\cdot \\tau \\cdot (1 - \\tau)$ and fixed time dependent diffusion coefficient  $\\epsilon(\\tau)=1.0$ in sampling. Where $\\sigma=3.0,1.0$ for the coordinates and geometric features, respectively. In future work we will investigate how different interpolant parameterizations affect the performance of our model.\n\\label{apx:architecture}\n\n\\newcommand{\\lm}{{l_{\\max}}}\n\n\\begin{algorithm}[H]\n\\caption{Self-Interaction}\\label{alg:selfint}\n\\begin{algorithmic}[1]\n\\Require Tensor Cloud $(\\mathbf P, \\mathbf V)$\n\\State $\\mathbf V \\leftarrow \\mathbf V \\oplus \\left(\\mathbf V\\right) ^{\\otimes 2}$\n\\State $\\mathbf V \\leftarrow \\textrm{MLP}(\\mathbf V^{l=0}) \\cdot \\mathbf V$\n\\State $\\mathbf V \\leftarrow \\mathrm{Linear} (\\mathbf V)$\n\\State \\Return $(\\mathbf P, \\mathbf V)$\n\\end{algorithmic}\n\\label{alg:self-interaction}\n\\end{algorithm}\n\n\\begin{algorithm}[H]\n\\caption{Spatial Convolution}\\label{alg:spatial_conv}\n\\begin{algorithmic}[1]\n\\Require Tensor Cloud $(\\mathbf V, \\mathbf P)$\n\\Require Output Node Index $i$\n\\State $(\\tilde{\\mathbf P}, \\tilde{\\mathbf V})_{1:k} \\leftarrow \\textrm{$k$NN}(\\mathbf P_i, \\mathbf P_{1:N})$\\;\n\\State $R_{1:k}  \\leftarrow \\textrm{Embed}(||\\tilde{\\mathbf P}_{1:k} - \\mathbf P_i||_2),\\; $\n\\State $\\;\\phi_{1:k} \\gets \\textrm{SphericalHarmonics}(\\tilde{\\mathbf P}_{1:k} - \\mathbf P_i)$\n\\State $\\tilde{\\mathbf V}_{1:k} \\leftarrow  \\textrm{MLP}\\big( R_k \\oplus \\mathbf V^{l=0}_{1:k} \\oplus \\mathbf V^{l=0} \\big )  \\cdot \\textrm{Linear}  \\big( \\tilde{\\mathbf V}_{1:k} \\otimes \\phi_{1:k}  \\big)$\n\\State $\\mathbf V \\leftarrow \\textrm{Linear}\\left(\\mathbf V + \\frac{1}{k}\\big ( \\sum_k  \\tilde{\\mathbf V}_k \\big) \\right)$ \n\\State \\Return{$(\\mathbf V, \\mathbf P)$}\n\\end{algorithmic}\n\\label{alg:spatial-conv}\n\n\\end{algorithm}\n\n\\begin{algorithm}[H]\n    \\centering\n    \\caption{EquiJump Deep Network}\n    \\footnotesize\n    \\begin{algorithmic}[1]\n    \\Require Tensor Cloud $\\mathbf X = (\\mathbf P, \\mathbf V^{0:\\lm})$\n    \\State $\\mathbf H^0 \\gets \\textrm{Self-Interaction}(\\mathbf X)$\n    \\For{$l$ in [0, L)}\n        \\State $\\mathbf H^{l+1} \\gets \\textrm{Self-Interaction}(\\mathbf H^l)$\n        \\State $\\mathbf H^{l+1} \\gets \\textrm{SpatialConvolution}(\\mathbf H^{l+1})$\n        \\State $\\mathbf H^{l+1} \\gets \\textrm{LayerNorm}(\\mathbf H^{l+1} + \\mathbf H^{l})$\n    \\EndFor\n    \\State $\\mathbf H^{\\textrm{agg}} \\gets \\textrm{Linear}\\big (\\bigoplus_{l=0}^{L-1} \\mathbf{H}^l\\; \\big )$\n    \\State $\\mathbf H^{\\textrm{out}} \\gets \\textrm{Self-Interaction}(\\mathbf H^{\\textrm{agg}})$\n    \\State \\Return $\\mathbf H^{\\textrm{out}}$\n    \\end{algorithmic}\n    \\label{alg:dnn}\n\\end{algorithm}\n\n\\subsubsection{Equivariance}\n\nThe features used in EquiJump are irreducible representations (irreps) of \\(\\text{SO}(3)\\). To prove that EquiJump is equivariant, we demonstrate that all operations within the network preserve the transformation properties of the irreps under rotation.\n\nScalars, which are irreps of degree \\(l = 0\\), remain invariant under rotation. For a scalar \\(s \\in \\mathbb{R}\\) and a rotation \\(R \\in \\text{SO}(3)\\), we have:\n\\begin{equation}\n    R \\cdot s = s.\n\\end{equation}\nApplying functions such as MLPs to scalars preserves this invariance:\n\\begin{equation}\n    f(R \\cdot s) = f(s).\n\\end{equation}\nFor irreps with \\(l > 0\\), equivariance depends on the nature of the operations. Linear operations combine irreps of the same degree using scalar weights. Let \\(\\mathbf{v}\\) and \\(\\mathbf{w}\\) be irreps and \\(W\\) a learnable weight matrix. Under a rotation \\(R\\),\n\\begin{equation}\n    R \\cdot (W \\mathbf{v}) = W (R \\cdot \\mathbf{v}),\n\\end{equation}\nwhere \\(R \\cdot \\mathbf{v}\\) represents the rotated vector. Since the weight matrix \\(W\\) does not interfere with the transformation properties, linear operations are equivariant.\n\nEquiJump also employs tensor products, which combine two irreps \\(\\mathbf{v}\\) and \\(\\mathbf{w}\\) of degrees \\(l_1\\) and \\(l_2\\), respectively, to produce new irreps of degrees \\(|l_1 - l_2|, \\dots, (l_1 + l_2)\\). The tensor product transforms under rotation as:\n\\begin{equation}\n    R \\cdot (\\mathbf{v} \\otimes \\mathbf{w}) = (R \\cdot \\mathbf{v}) \\otimes (R \\cdot \\mathbf{w}),\n\\end{equation}\nensuring equivariance. In EquiJump, tensor products are used in two key cases: (1) between features and spherical harmonics \\(Y_{lm}(\\mathbf{r})\\) of relative positions, and (2) between features and themselves (tensor square). Spherical harmonics transform under rotation as:\n\\begin{equation}\n    R \\cdot Y_{lm}(\\mathbf{r}) = \\sum_{m'} D^{(l)}_{mm'}(R) Y_{lm'}(\\mathbf{r}),\n\\end{equation}\nwhere \\(D^{(l)}_{mm'}(R)\\) are elements of the Wigner-D matrix. Combining features with spherical harmonics via tensor products preserves equivariance by construction.",
+      "doc_id": "1_architecture_details",
+      "section_hierarchy": [],
+      "label_tags": [
+        "apx:architecture",
+        "alg:selfint",
+        "alg:self-interaction",
+        "alg:spatial_conv",
+        "alg:spatial-conv",
+        "alg:dnn"
+      ],
+      "token_count": 891
+    },
+    {
+      "node_id": "1_architecture_details_1.2",
+      "text": "The basic operation in EquiJump involves a tensor product followed by a linear transformation. Let \\(T\\) represent this combined operation:\n\\begin{equation}\n    T(\\mathbf{v}, \\mathbf{w}) = W (\\mathbf{v} \\otimes \\mathbf{w}),\n\\end{equation}\nwhere \\(W\\) is a learnable weight tensor. Under a rotation \\(R\\),\n\\begin{equation}\n    R \\cdot T(\\mathbf{v}, \\mathbf{w}) = W (R \\cdot (\\mathbf{v} \\otimes \\mathbf{w})) = W ((R \\cdot \\mathbf{v}) \\otimes (R \\cdot \\mathbf{w})).\n\\end{equation}\nThis demonstrates that this basic operation is equivariant. Since scalar transformations, linear layers, and tensor products all preserve equivariance, the entire EquiJump network is \\(\\text{SO}(3)\\)-equivariant. This ensures that outputs transform consistently with inputs under rotation, making EquiJump well-suited for modeling the rotationally symmetric dynamics of protein structures in 3D space.",
+      "doc_id": "1_architecture_details",
+      "section_hierarchy": [],
+      "label_tags": [],
+      "token_count": 145
+    },
+    {
+      "node_id": "1_architecture_details_2.1",
+      "text": "\\subsubsection{Equivariance}\n\nThe features used in EquiJump are irreducible representations (irreps) of \\(\\text{SO}(3)\\). To prove that EquiJump is equivariant, we demonstrate that all operations within the network preserve the transformation properties of the irreps under rotation.\n\nScalars, which are irreps of degree \\(l = 0\\), remain invariant under rotation. For a scalar \\(s \\in \\mathbb{R}\\) and a rotation \\(R \\in \\text{SO}(3)\\), we have:\n\\begin{equation}\n    R \\cdot s = s.\n\\end{equation}\nApplying functions such as MLPs to scalars preserves this invariance:\n\\begin{equation}\n    f(R \\cdot s) = f(s).\n\\end{equation}\nFor irreps with \\(l > 0\\), equivariance depends on the nature of the operations. Linear operations combine irreps of the same degree using scalar weights. Let \\(\\mathbf{v}\\) and \\(\\mathbf{w}\\) be irreps and \\(W\\) a learnable weight matrix. Under a rotation \\(R\\),\n\\begin{equation}\n    R \\cdot (W \\mathbf{v}) = W (R \\cdot \\mathbf{v}),\n\\end{equation}\nwhere \\(R \\cdot \\mathbf{v}\\) represents the rotated vector. Since the weight matrix \\(W\\) does not interfere with the transformation properties, linear operations are equivariant.\n\nEquiJump also employs tensor products, which combine two irreps \\(\\mathbf{v}\\) and \\(\\mathbf{w}\\) of degrees \\(l_1\\) and \\(l_2\\), respectively, to produce new irreps of degrees \\(|l_1 - l_2|, \\dots, (l_1 + l_2)\\). The tensor product transforms under rotation as:\n\\begin{equation}\n    R \\cdot (\\mathbf{v} \\otimes \\mathbf{w}) = (R \\cdot \\mathbf{v}) \\otimes (R \\cdot \\mathbf{w}),\n\\end{equation}\nensuring equivariance. In EquiJump, tensor products are used in two key cases: (1) between features and spherical harmonics \\(Y_{lm}(\\mathbf{r})\\) of relative positions, and (2) between features and themselves (tensor square). Spherical harmonics transform under rotation as:\n\\begin{equation}\n    R \\cdot Y_{lm}(\\mathbf{r}) = \\sum_{m'} D^{(l)}_{mm'}(R) Y_{lm'}(\\mathbf{r}),\n\\end{equation}\nwhere \\(D^{(l)}_{mm'}(R)\\) are elements of the Wigner-D matrix. Combining features with spherical harmonics via tensor products preserves equivariance by construction.\n\nThe basic operation in EquiJump involves a tensor product followed by a linear transformation. Let \\(T\\) represent this combined operation:\n\\begin{equation}\n    T(\\mathbf{v}, \\mathbf{w}) = W (\\mathbf{v} \\otimes \\mathbf{w}),\n\\end{equation}\nwhere \\(W\\) is a learnable weight tensor. Under a rotation \\(R\\),\n\\begin{equation}\n    R \\cdot T(\\mathbf{v}, \\mathbf{w}) = W (R \\cdot (\\mathbf{v} \\otimes \\mathbf{w})) = W ((R \\cdot \\mathbf{v}) \\otimes (R \\cdot \\mathbf{w})).\n\\end{equation}\nThis demonstrates that this basic operation is equivariant. Since scalar transformations, linear layers, and tensor products all preserve equivariance, the entire EquiJump network is \\(\\text{SO}(3)\\)-equivariant. This ensures that outputs transform consistently with inputs under rotation, making EquiJump well-suited for modeling the rotationally symmetric dynamics of protein structures in 3D space.",
+      "doc_id": "1_architecture_details",
+      "section_hierarchy": [
+        "Architecture Details"
+      ],
+      "label_tags": [],
+      "token_count": 509
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "2_methods_1.1",
+      "target_id": "1_architecture_details_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:architecture"
+    },
+    {
+      "source_id": "2_methods_1.2",
+      "target_id": "1_architecture_details_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:architecture"
+    },
+    {
+      "source_id": "2_methods_1.3",
+      "target_id": "1_architecture_details_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:architecture"
+    },
+    {
+      "source_id": "2_methods_2.1",
+      "target_id": "1_architecture_details_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:architecture"
+    },
+    {
+      "source_id": "2_methods_4.1",
+      "target_id": "1_architecture_details_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:architecture"
+    },
+    {
+      "source_id": "2_methods_4.2",
+      "target_id": "1_architecture_details_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:architecture"
+    },
+    {
+      "source_id": "2_methods_6.1",
+      "target_id": "1_architecture_details_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:architecture"
+    },
+    {
+      "source_id": "1_architecture_details_1.1",
+      "target_id": "1_architecture_details_1.2",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "1_architecture_details_1.2",
+      "target_id": "1_architecture_details_2.1",
+      "edge_type": "section_hierarchy",
+      "weight": 0.8,
+      "description": "Sequential chunks"
+    },
+    {
+      "source_id": "1_architecture_details_1.1",
+      "target_id": "1_architecture_details_1.2",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: extends"
+    },
+    {
+      "source_id": "1_architecture_details_1.1",
+      "target_id": "1_architecture_details_2.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: extends"
+    },
+    {
+      "source_id": "1_architecture_details_1.2",
+      "target_id": "1_architecture_details_2.1",
+      "edge_type": "semantic",
+      "weight": 0.6,
+      "description": "Semantic: exemplifies"
+    }
+  ],
+  "stats": {
+    "num_nodes": 3,
+    "num_edges": 12
+  }
+}

@@ -1,0 +1,136 @@
+\documentclass{article}
+
+
+
+% ready for submission
+% \usepackage[nonatbib]{neurips_2024}
+\usepackage{graphicx}
+% \usepackage[export]{adjustbox}
+\usepackage{caption}
+
+\usepackage{xcolor}
+\definecolor{ultragray}{RGB}{240, 240, 240}
+
+
+% path for figures
+\graphicspath{{./figures/}}
+% \input{macros}
+
+% to compile a preprint version, e.g., for submission to arXiv, add add the
+% [preprint] option:
+\usepackage{iclr2025_conference,times}
+
+\iclrfinalcopy
+
+% \usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+% \usepackage{nicefrac}       % compact symbols for 1/2, etc.
+% \usepackage{microtype}      % microtypography
+\usepackage{amsmath}
+% \usepackage{siunitx}
+\usepackage{cleveref}
+\usepackage{algorithm}
+% \usepackage{algorithm2e}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage[noend]{algpseudocode}
+
+\newcommand{\Fcomm}[1]{{\color{blue}Franco: #1}}
+\newcommand{\change}[1]{{\color{red}#1}}
+
+\bibliographystyle{apalike}
+
+\newcommand\freefootnote[1]{%
+  \let\thefootnote\relax%
+  \footnotetext{#1}%
+  \let\thefootnote\svthefootnote%
+}
+
+
+\title{EquiJump: Protein Dynamics Simulation via SO(3)-Equivariant Stochastic Interpolants}
+
+
+% The \author macro works with any number of authors. There are two commands
+% used to separate the names and addresses of multiple authors: \And and \AND.
+%
+% Using \And between authors leaves it to LaTeX to determine where to break the
+% lines. Using \AND forces a line break at that point. So, if LaTeX puts 3 of 4
+% authors names on the first line, and the last on the second line, try using
+% \AND instead of \And before the third author name.
+
+\author{%
+Allan dos Santos Costa$^{\ast\dagger}$\\
+MIT Center for Bits and Atoms\\
+NVIDIA \\ 
+\texttt{allanc@mit.edu} \\
+\And
+Ilan Mitnikov$^\ast$ \\
+MIT Center for Bits and Atoms\\
+\texttt{ilanm@mit.edu} \\
+\And
+Franco Pellegrini$^\ast$ \\
+SISSA \\
+\And
+Ameya Daigavane \\
+MIT Atomic Architects \\
+\And
+Mario Geiger \\
+NVIDIA \\
+\And
+Zhonglin Cao \\
+NVIDIA \\
+\And
+Karsten Kreis \\
+NVIDIA \\
+\And
+Tess Smidt \\
+MIT Atomic Architects \\
+\And
+Emine Kucukbenli \\
+NVIDIA \\
+\And
+Joseph Jacobson \\
+MIT Center for Bits and Atoms\\
+}
+
+
+\usepackage[symbol]{footmisc}
+
+\begin{document}
+
+
+\maketitle
+\begin{abstract}
+Mapping the conformational dynamics of proteins is crucial for elucidating their functional mechanisms. While Molecular Dynamics (MD) simulation enables detailed time evolution of protein motion, its computational toll hinders its use in practice. To address this challenge, multiple deep learning models for reproducing and accelerating MD have been proposed drawing on transport-based generative methods. However, existing work focuses on generation through transport of samples from prior distributions, that can often be distant from the data manifold. The recently proposed framework of stochastic interpolants, instead, enables transport between arbitrary distribution endpoints. Building upon this work, we introduce EquiJump, a transferable SO(3)-equivariant model that bridges all-atom protein dynamics simulation time steps directly. Our approach unifies diverse sampling methods and is benchmarked against existing models on trajectory data of fast folding proteins. EquiJump achieves state-of-the-art results on dynamics simulation with a transferable model on all of the fast folding proteins.
+
+\end{abstract}
+
+
+\freefootnote{$^\ast$ Equal Contribution; $^\dagger$ Work performed during internship at NVIDIA}
+
+
+\input{0_introduction}
+\input{1_related_work}
+\input{2_methods}
+\input{3_results}
+\input{4_conclusion}
+
+
+
+
+
+\bibliography{bibliography}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+\appendix
+\input{appendix/appendix}
+
+
+
+
+\end{document}

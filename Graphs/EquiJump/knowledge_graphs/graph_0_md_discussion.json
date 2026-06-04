@@ -1,0 +1,30 @@
+{
+  "doc_id": "0_md_discussion",
+  "nodes": [
+    {
+      "node_id": "0_md_discussion_1.1",
+      "text": "\\subsection{Brownian Dynamics in Protein-Solvent Systems and Connection to Stochastic Interpolants}\n\\label{apx:bd}\nIn the study of molecular dynamics of proteins immersed in solvents, it is crucial to account for the interactions between the proteins and the surrounding fluid. Proteins in a solvent experience random collisions with solvent molecules, leading to stochastic behavior that can be effectively modeled using Brownian dynamics \\citep{ermak1978brownian}. This approach captures the random motion arising from thermal fluctuations and solvent effects, providing a realistic depiction of protein behavior in biological environments.\n\nGeneralized frictional interactions among the particles can be incorporated into the Langevin equation through a friction tensor $\\mathbf{R}$ \\citep{schlick2010molecular}. This tensor accounts for the action of the solvent on the particles and modifies the Langevin equation to:\n\n\\begin{equation} \\label{eq:force} \\mathbf{M} \\ddot{\\mathbf{X}}(t) = -\\nabla E(\\mathbf{X}(t)) - \\mathbf{R} \\dot{\\mathbf{X}}(t) + \\mathbf{W}(t), \n\\end{equation}\n\nwhere $\\mathbf{M}$ is the mass matrix, $\\mathbf{X}(t)$ represents the particle positions at time $t$, $E(\\mathbf{X}(t))$ is the potential energy, and $\\mathbf{W}(t)$ is a random force representing thermal fluctuations from the solvent. The mean and covariance of the random force $\\mathbf{W}(t)$ are given by:\n\n\\begin{equation} \\langle \\mathbf{W}(t) \\rangle = 0, \\quad \\langle \\mathbf{W}(t) \\mathbf{W}(t')^T \\rangle = 2 k_B T \\mathbf{R} \\delta(t - t'), \\end{equation}\n\nwhere $k_B$ is Boltzmann's constant, $T$ is the temperature, and $\\delta(t - t')$ is the Dirac delta function. This relation is based on the fluctuation-dissipation theorem, a fundamental result that connects the friction experienced by a particle to the fluctuations of the random force acting upon it, assuming the particle is undergoing random motion around thermal equilibrium.\n\nThis description ensures that the ensemble of trajectories generated from Eq. \\ref{eq:force} is governed by the Fokker-Planck equation, a partial differential equation that describes the evolution of the probability density function of a particle's position and momentum in phase space during diffusive motion.\n\nIn this context, the random force $\\mathbf{W}(t)$ is modeled as white noise with no intrinsic timescale. The inertial relaxation times, given by the inverses of the eigenvalues of the matrix $\\mathbf{M}^{-1} \\mathbf{R}$, define the characteristic timescale of the thermal motion. When these inertial relaxation times are short compared to the timescale of interest, it is appropriate to neglect inertia in the governing equation, effectively discarding the acceleration term by assuming $\\mathbf{M} \\ddot{\\mathbf{X}}(t) \\approx 0$. Under this approximation, Eq.~\\ref{eq:force} simplifies to the Brownian dynamics form:\n\n\\begin{equation} \\label{eq:bd} \\dot{\\mathbf{X}}(t) = -\\mathbf{R}^{-1} \\nabla E(\\mathbf{X}(t)) + \\mathbf{R}^{-1} \\mathbf{W}(t). \\end{equation}\n\nThis simplification reflects that solvent effects are sufficiently strong to render inertial forces negligible, resulting in motion that is predominantly Brownian and stochastic in nature. This description is particularly effective for modeling very large, dense systems whose conformations in solution are continuously and significantly altered by the fluid flow in their environment.\n\nTo stably evolve Brownian dynamics \\cref{eq:bd} over time, small integration steps are usually required due to the stiffness of the physical manifold. Molecular systems exhibit a wide range of timescales: fast atomic motions such as bond vibrations and thermal fluctuations occur on the order of femtoseconds, while slower conformational shifts and larger-scale rearrangements may take place over much longer periods. These necessitate small time steps to accurately capture the system's rapid changes without numerical instability. In contrast, Stochastic Interpolants \\cref{eqn:sde-sampling}, while also following the form of \\cref{eq:bd}, enable smoothing of the data manifold by convolution with small Gaussian perturbations. This leads to a latent representation that is robust to noise, allowing for larger integration steps. The smoother manifold helps overcome local energy barriers and navigate the broader conformational landscape more efficiently, making it possible to simulate molecular dynamics on extended timescales without losing stability.",
+      "doc_id": "0_md_discussion",
+      "section_hierarchy": [],
+      "label_tags": [
+        "apx:bd",
+        "eq:force",
+        "eq:bd"
+      ],
+      "token_count": 763
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "1_related_work_1.1",
+      "target_id": "0_md_discussion_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:bd"
+    }
+  ],
+  "stats": {
+    "num_nodes": 1,
+    "num_edges": 1
+  }
+}

@@ -1,0 +1,33 @@
+\begin{tikzpicture}[
+    layer/.style={
+        rectangle,
+        draw=black,
+        very thick,
+        minimum width=2cm,
+        align=center,
+        rounded corners
+    },
+    arrow/.style={
+        ->,
+        >=latex,
+        very thick
+    }
+]
+
+\node[layer,fill={rgb,1:red,0.5529411764705883;green,0.8274509803921568;blue,0.7803921568627451},draw={rgb,1:red,0.49411764705882355;green,0.7411764705882353;blue,0.7019607843137254}] (zt00) at (-1.15,0.0) {$z(t)$};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (FC1510) at (-1.15,-1.0) {FC-15};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (tanh20) at (-1.15,-2.0) {tanh};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (FC3030) at (-1.15,-3.0) {FC-30};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (tanh40) at (-1.15,-4.0) {tanh};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (FC3050) at (-1.15,-5.0) {FC-30};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (tanh60) at (-1.15,-6.0) {tanh};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (FC5070) at (-1.15,-7.0) {FC-50};
+\node[layer,fill={rgb,1:red,0.7450980392156863;green,0.7294117647058823;blue,0.8549019607843137},draw={rgb,1:red,0.6705882352941176;green,0.6549019607843137;blue,0.7686274509803922}] (mut80) at (-1.15,-8.0) {$\mu(t)$};
+\draw[arrow] (zt00) -- (FC1510);
+\draw[arrow] (FC1510) -- (tanh20);
+\draw[arrow] (tanh20) -- (FC3030);
+\draw[arrow] (FC3030) -- (tanh40);
+\draw[arrow] (tanh40) -- (FC3050);
+\draw[arrow] (FC3050) -- (tanh60);
+\draw[arrow] (tanh60) -- (FC5070);
+\draw[arrow] (FC5070) -- (mut80);\end{tikzpicture}

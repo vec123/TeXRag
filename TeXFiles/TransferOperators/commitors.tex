@@ -1,0 +1,169 @@
+\documentclass{article}
+\usepackage{graphicx} 
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{bm}
+\usepackage{amsmath, amssymb} 
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage[utf8]{inputenc}
+
+
+\newcommand{\conceptproperty}[2]{%
+    \textbf{#1:} #2 \\
+}
+
+\newenvironment{textnode}[1]{%
+    \small\smallskip\noindent
+    \begin{tabular}{|p{0.95\textwidth}|}
+    \hline
+    \textbf{Concept ID:} #1 \\
+}{%
+    \\ \hline
+    \end{tabular}
+    \smallskip
+}
+
+\newenvironment{formulanode}[1]{%
+    \small\smallskip\noindent
+    \begin{tabular}{|p{0.95\textwidth}|}
+    \hline
+    \textbf{Concept ID:} #1 \\
+}{%
+    \\ \hline
+    \end{tabular}
+    \smallskip
+}
+
+
+\newcommand{\property}[2]{\textbf{#1:} #2 \\}
+
+
+\title{Metastable Sets}
+\author{vic-bayer }
+\date{May 2026}
+
+\begin{document}
+
+\maketitle
+\begin{formulanode}{Committor Functions and Metastability}\conceptproperty{Category}{Molecular Dynamics / Stochastics}
+\conceptproperty{Operators}{Generator $\mathcal{L}$ (Dirichlet Problem)}
+\conceptproperty{Description}{Probabilistic measure of transition between metastable states}\hrulefill \medskip
+
+1. Definition: For two disjoint sets $A$ and $B$, the forward committor $q^+(x)$ is the probability that the process, starting at $x$, hits set $B$ before set $A$:$$ q^+(x) = \mathbb{P}( \tau_B < \tau_A \mid X_0 = x ) $$ The committor satisfies the boundary value problem (Dirichlet problem):$$ \mathcal{L}q^+ = 0 \quad \text{in } X \setminus (A \cup B) $$with boundary conditions $q^+|_A = 0$ and $q^+|_B = 1$.
+
+2. Forward vs. Backward Committors:
+
+Forward ($q^+$): Hitting $B$ before $A$.
+
+Backward ($q^-$): The probability of having originated from $B$ rather than $A$.
+
+Symmetry: Under the assumption of reversibility, $q^-(x) = 1 - q^+(x)$.3. 
+Generalization and Partition of Unity:
+
+Single-state dependence: The committor can be defined between two arbitrary points $x_A, x_B$ by solving $\mathcal{L}q = \delta_{x_A} - \delta_{x_B}$.
+Partition of Unity: For multiple sets $S_1, \dots, S_n$, the committors $q_i(x) = \mathbb{P}(\text{hit } S_i \text{ before any other } S_j)$ satisfy:$$ \sum_{i=1}^n q_i(x) = 1, \quad q_i(x) \geq 0 $$This turns the committors into a "fuzzy" partition of the state space, assigning each state a probability of belonging to a specific metastable core.
+
+4. Importance for Molecular Dynamics:
+
+4.1 Reaction Coordinates: The committor is considered the optimal reaction coordinate. It is the most direct map from the complex, high-dimensional configuration space to a simple 1D measure of "progress" along a transition path.
+
+4.2 Transition Path Theory (TPT): Committors are the fundamental building block of TPT, allowing the calculation of: 
+
+4.2.1. Dominant Pathways: Mapping the most likely routes between metastable states.
+
+4.2.2. Transition Rates: Quantifying how fast the system moves between $A$ and $B$.
+
+Variational Principle: The committor is the unique minimizer of the system's Dirichlet form (its "stochastic energy"), making it a robust objective for computational optimization.\end{formulanode}
+
+
+\begin{formulanode}{Eigenfunctions and Committors}
+\conceptproperty{Category}{Spectral Theory / TPT}
+\conceptproperty{Operators}{Generator $\mathcal{L}$ / Projection $\Pi$}
+\conceptproperty{Description}{Proving that eigenfunctions are linear combinations of committors}
+
+\hrulefill \medskip
+
+1. The Fundamental Link: In systems with strong metastability (deep energy wells), the dominant eigenfunctions $\phi_i$ of the transfer operator are approximately linear combinations of the committor functions $q_i$. Specifically, for two-well systems:$$ q \approx \alpha \phi_0 + \beta \phi_1 $$where $\phi_0$ is the constant eigenfunction ($1$) and $\phi_1$ is the first non-trivial eigenfunction.
+
+2. Theorem 3.13: The Projection Error: If we project the true eigenfunction $\phi$ onto the subspace spanned by committors $\text{span}\{q_1, \dots, q_n\}$, the error $\phi^\perp$ is bounded by:$$ \|\phi^\perp\| \leq \mathcal{C} \left( \|\delta\|_\infty + \mathbb{E}[\tau_T] \cdot |\lambda| \cdot \|\phi|_{T}\| \right) $$where $\delta$ is the deviation of the eigenfunction from being constant on the core sets.
+
+3. When is the approximation accurate? 
+
+The eigenfunction is well-represented by the committor subspace if: 
+
+Constant on Cores: The eigenfunction is nearly flat within each metastable well (core).
+
+Transition Region Sparsity: The system spends very little time in the transition regions ($T$), or the invariant measure $\mu$ is negligible in those regions.
+
+Fast Barrier Crossing: The mean exit time from the transition region ($\mathbb{E}[\tau_T]$) is much shorter than the overall dominant timescale ($\tau = 1/|\lambda|$).
+
+
+4. Why this is powerful: This theorem justifies why we can move between two different ways of looking at long-term dynamics:
+
+Spectral View: Good for global analysis of eigenvalues and decay rates.
+
+Committor View: Good for calculating specific transition pathways and reaction coordinates.The fact that they are mathematically aligned means that the "best" reaction coordinate (committor) and the "best" coordinates for dimensionality reduction (eigenfunctions) are essentially the same.
+
+\end{formulanode}
+
+
+
+\begin{formulanode}{Small Noise Limit and Eigenfunctions}\conceptproperty{Category}{Asymptotic Analysis}
+\conceptproperty{Operators}{Diffusive Generator $\mathcal{L}_{\text{Diff}}$}
+\conceptproperty{Description}{Eigenfunctions as localized committors in the low-temperature limit}
+\hrulefill \medskip
+
+1. The Asymptotic Limit: In the small-noise limit ($\epsilon \to 0$, where noise intensity scales with $\epsilon$), the energy landscape is dominated by deep, metastable wells separated by high barriers. The dominant eigenfunctions $\phi_i$ of the generator concentrate (localize) within these deep energy wells.
+
+2. The Approximation: For a system with $n$ wells, each non-trivial eigenfunction $\phi_i$ converges to a localized committor-like function. Specifically, $\phi_i \approx c_i q_i$, where $q_i$ is the committor function between a specific well and the remainder of the state space.
+
+3. The Scaling Factor: The scale factor $c_i$ is determined by the invariant measure concentration. Since the eigenfunctions are normalized such that $\|\phi_i\|^2_\mu = 1$, and the invariant measure $\mu$ is exponentially concentrated at the local minima (via the Gibbs distribution $\mu(x) \propto e^{-V(x)/\epsilon}$), the scale factor is given by:$$ c_i \approx \pm \mu(S_i)^{-1/2} $$where $\mu(S_i)$ is the total mass of the invariant measure within the $i$-th well. This ensures that the eigenfunction's $L^2(\mu)$-norm remains unity while its value is restricted primarily to the support of the $i$-th well.
+
+4. Why it matters:
+
+Kinetic Clustering: This confirms that spectral information explicitly identifies which metastable set is being transitioned.
+The Indicator Property: In the limit $\epsilon \to 0$, the eigenfunction acts as a "localized indicator" that is effectively $1$ (scaled) inside its home well and $0$ elsewhere. The spectral decomposition thus automatically reveals the "optimal" partition of the energy landscape into metastable regions.\end{formulanode}
+
+
+\begin{formulanode}{Transition Path Theory (TPT)}\conceptproperty{Category}{Reaction Kinetics}
+\conceptproperty{Operators}{Reactive Flux $f_{AB}$}
+\conceptproperty{Description}{Characterizing rare events and reactive trajectories}
+\hrulefill \medskip
+
+1. Reactive Trajectories: 
+Reactive trajectories are those that start in set $A$, reach set $B$, and do not return to $A$ in between. The ensemble of these trajectories reveals the "mechanism" of the transition.
+
+2. The Reactive Flux ($f_{AB}$): 
+The reactive flux is a divergence-free vector field that represents the net "flow" of probability from $A$ to $B$. For reversible diffusive systems:$$ f_{AB}(x) = \mu(x) \nabla q^+(x) $$where $\mu$ is the invariant measure and $q^+$ is the forward committor.
+3. Key TPT Metrics: 
+
+Reaction Rate ($k_{AB}$): The total integrated flux through any surface $S$ separating $A$ from $B$:$$ k_{AB} = \int_S f_{AB}(x) \cdot n \, dS $$Streamlines: Solving $\frac{d\gamma}{dt} = f_{AB}(\gamma(t))$ yields the "most likely" reaction pathways. A collection of these streamlines forms a reaction tube.
+
+4. Utility for MD: 
+
+TPT allows researchers to:
+Identify the dominant pathways (e.g., protein folding channels).
+Quantify the percentage of flux through different pathways.
+
+Work in Phase Space (Langevin): While expressions for $f_{AB}$ are more complex in non-reversible Langevin dynamics, TPT remains valid as long as committors are computed in $(x, p)$ space.
+
+\end{formulanode}
+
+\begin{formulanode}{Fuzzy Metastable States: The "Soft" Partitioning}
+\conceptproperty{Category}{Molecular Dynamics / Coarse-Graining}
+\conceptproperty{Operators}{Membership Functions ($\chi_i$)}
+\conceptproperty{Description}{Replacing ill-conditioned binary boundaries with continuous membership gradients}
+\hrulefill \medskip
+
+1. The "Hard" vs. "Fuzzy" ProblemHard Boundaries: Assigning state $x$ as strictly "inside" or "outside" a well is mathematically unstable ("ill-conditioned"). Small errors in boundary placement lead to large errors in transition statistics.Fuzzy Membership: We use functions $\chi_i(x) \in [0, 1]$ that sum to 1. $\chi_i(x) = 1$ in the core of a well and gradually decays to 0 in the barrier regions. This allows a state to "partially belong" to multiple wells while crossing a barrier.
+
+2. Why Fuzzy States are more Robust:
+Because membership functions are continuous, they naturally absorb the "transition regions" where the system is neither fully in one state nor another. They utilize the system's dominant eigenfunctions, ensuring the partitioning aligns with the slowest, physically significant relaxation processes.
+
+3. Dynamics via "Discounting" (Feynman–Kac): Instead of a simple "clock" that stops when you cross a boundary, fuzzy states use a path-dependent discount rate $\kappa(x)$:$$ \mathbb{P}(\text{in set } S \text{ at time } t) = \mathbb{E} \left[ \chi(X_t) \exp \left( -\int_0^t \kappa(X_s) \, ds \right) \right] $$Core regions ($\kappa \approx 0$): No penalty; membership remains stable.Barrier regions ($\kappa \gg 0$): The integral acts as a "tax," rapidly decaying the probability that the system is still in the metastable state.
+
+4. The Transition Matrix Construction: Using the membership basis, the transition dynamics are captured by:$$ T = \hat{M}^{-1} \hat{T} $$where $\hat{M}_{ij} = \langle \chi_i, \chi_j \rangle_\mu$ is the Stochastic Mass Matrix and $\hat{T}_{ij} = \langle \chi_i, P \chi_j \rangle_\mu$. This representation is computationally superior because it is less sensitive to the exact location of transition-region boundaries.5. Physical IntuitionHard sets are like drawing a line on a storm cloud to define its edge; fuzzy states allow the cloud to fade out gradually. Since molecular transitions are continuous, fuzzy states provide a far more physically honest description of how a system flows between energy wells.\end{formulanode}
+\end{document}

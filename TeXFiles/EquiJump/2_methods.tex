@@ -1,0 +1,170 @@
+
+% Formally, 
+% $p_0(\mathbf X) = \EE_t[\delta(\x - \x(t))]$ and $p_1(\x) = \EE_t[\delta(\x - \x(t + \Delta t)) \ | \ \mathbf X(t))]$
+
+
+% \begin{algorithm}[H]
+% \DontPrintSemicolon
+% \caption{Spatial Convolution}\label{alg:spatial_conv}
+% \KwIn{Latent Representations $(\mathbf P, \mathbf V^{0:\lm})_{1:N}$}
+% \KwIn{Output Node Index $i$}
+% $(\tilde{\mathbf P}, \tilde{\mathbf V}^{0:\lm})_{1:k} \leftarrow \textrm{$k$-Nearest-Neighbors}(\mathbf P_i, \mathbf P_{1:N})$\;
+% $R_{1:k},\; \phi_{1:k}  \leftarrow \textrm{Embed}(||\tilde{\mathbf P}_{1:k} - \mathbf P_i||_2),\; Y(\tilde{\mathbf P}_{1:k} - \mathbf P_i)$ \Comment*[r]{Edge Features}
+% $\tilde{\mathbf V}^{0:\lm}_{1:k} \leftarrow  \textrm{MLP}(R_k) \cdot \Big(\textrm{Linear} ( \tilde{\mathbf V}^{0:\lm}_{1:k} ) + \textrm{Linear} \left( \phi_{1:k} \right) \Big)$ \Comment*[r]{Prepare messages}
+% $\mathbf V^{0:\lm} \leftarrow \textrm{Linear}\left(\mathbf V^{0:\lm}_i + \frac{1}{k}\left( \sum_k  \tilde{\mathbf V}^{0:\lm}_k \right) \right)$ \Comment*[r]{Aggregate and update}
+% $\mathbf P \leftarrow \mathbf P_i + \textrm{Linear}\left(\mathbf V^{l=1} \right)$\Comment*[r]{Update positions}
+% \KwRet{$(\mathbf P, \mathbf V^{0:\lm})$}
+% \end{algorithm}
+
+\section{Methods}
+\label{methods}
+
+
+\subsection{Stochastic Interpolants}
+
+\begin{figure}[]
+    \centering
+    \includegraphics[width=0.75\linewidth]{transport.png}
+    \caption{\textbf{Neural Transport of Tensor Clouds}. \textbf{(a)} \textbf{DDPM} defines an SDE for denoising samples from a Gaussian prior, while standard \textbf{(b)} \textbf{Flow Matching} traces a velocity field-based ODE for moving the Gaussian samples. \textbf{(c)} \textbf{Two-Sided Stochastic Interpolants} instead enable transporting through a local, normally-perturbed latent space that remains close to the manifold of the data.}
+    \label{fig:transports}
+\end{figure}
+
+
+Neural transport methods have demonstrated outstanding performance in generative tasks \citep{ma2024sit, liu2022, lipman2022flow, ho2020denoising}. Stochastic Interpolants \citep{albergo2023stochastic, albergo2023building} are a recently proposed class of generative models that have reached state-of-the-art results in image generation \citep{ma2024sit, albergo2023coupledstochastic}. One-sided stochastic interpolants, which generalize flow matching and denoising diffusion models, transport samples from a prior distribution $\mathbf X_0 \sim \mathcal N$ to a target data distribution $\mathbf X_1 \sim \rho_1$ by utilizing latent variables $\mathbf Z \sim \mathcal N$ through the stochastic process $\{\mathbf X_\tau\}$:
+\begin{align}
+\mathbf X_\tau = J(\tau, \mathbf X_1) + \alpha(\tau) \mathbf Z
+\end{align}
+where $\tau \in [0, 1]$ is the time parameterization. The interpolant function $J$ satisfies boundary conditions $J(0, \mathbf X_1) = 0$ and $J(1, \mathbf X_1) = \mathbf X_1$, and the noise schedule $\alpha$ satisfies $\alpha(0) = 1$ and $\alpha(1) = 0$. In contrast, two-sided stochastic interpolants enable learning the transport from $\mathbf X_0 \sim \rho_0$ to $\mathbf X_1 \sim \rho_1$ when $\rho_0$ and $\rho_1$ are arbitrary probability distributions (Figure \ref{fig:transports}). Two-sided interpolants are described by the stochastic process $\{\mathbf X_\tau\}$:
+\begin{align}
+\mathbf X_\tau = I(\tau, \mathbf X_0, \mathbf X_1) + \gamma(\tau) \mathbf Z
+\end{align}
+where $\tau \in [0, 1]$ and to ensure boundary conditions, the interpolant $I$ and noise schedule $\gamma$ must satisfy the following: $I(0, \mathbf X_0, \mathbf X_1) = \mathbf X_0$ and $I(1, \mathbf X_0, \mathbf X_1) = \mathbf X_1$, and $\gamma(0) = \gamma(1) = 0$. 
+
+The probability $p(\tau, \mathbf{X})$ of a stochastic interpolant satisfies the transport equation:
+\begin{align}
+    \partial_\tau p(\tau, \mathbf{X}) + \nabla \cdot (b(\tau, \mathbf{X}) p(\tau, \mathbf{X})) = 0
+\end{align}
+and the boundary conditions $p(0, \mathbf{X}) = p_0$ and $p(1, \mathbf{X}) = p_1$. Here, $b(\tau, \mathbf X)$ is the expected velocity:
+\begin{align}
+\label{eqn:drift}
+    b(\tau, \mathbf X) = \mathbb{E}\left[ \partial_\tau \mathbf X_\tau \ | \ \mathbf X_\tau = \mathbf X\right] = \mathbb{E}\left[ \partial_\tau I(\tau, \mathbf X_0, \mathbf X_1) + \partial_\tau \gamma(\tau) \mathbf Z \ | \ \mathbf X_\tau = \mathbf X\right]
+\end{align}
+We can similarly define the noise term $\eta(\tau, \mathbf X)$ as: 
+\begin{align}
+    \eta(\tau, \mathbf X) = \mathbb E [\mathbf Z \ | \ \mathbf X_\tau = \mathbf X]
+\end{align}
+In practice, the exact forms of $b$ and $\eta$ are not known for arbitrary distributions $p_0$, $p_1$, and are thus parameterized by neural networks. \citep{albergo2023stochastic} shows that we can learn the functions $\hat{b} \approx b$ and $\hat{\eta} \approx \eta$ by optimizing:
+\begin{align}
+    \min_{\hat{b}} \int_{0}^{1} \mathbb{E}\left[\frac{1}{2} \|{\hat{b}(\tau, \mathbf X_\tau) \|}^2 - \left(\partial_{\tau} I(\tau, \mathbf X_{0}, \mathbf X_{1}) + \partial_{\tau} \gamma(\tau) \mathbf Z\right) \cdot \hat{b}(\tau, \mathbf X_\tau) \right] d\tau
+\label{eqn:loss_drift}
+\end{align}
+\begin{align}
+\label{eqn:loss_noise}
+    \min_{\hat{\eta}} \int_{0}^{1} \mathbb{E}\left[\frac{1}{2} \|{\hat{\eta}(\tau, \mathbf X_\tau)\|}^2 +  \mathbf Z  \cdot \hat{\eta}(\tau, \mathbf X_\tau) \right] d\tau
+\end{align}
+We can then sample $\mathbf X_{\tau=1} \sim p(\tau=1, \mathbf{X}_1)$ through an ordinary differential equation (ODE), or a stochastic differential equation (SDE):
+\begin{align}
+    \label{eqn:ode-sampling}
+    d \mathbf X_\tau = \hat{b}(\tau, \mathbf X_\tau) d\tau
+\end{align}
+\begin{align}
+    \label{eqn:sde-sampling}
+ d\mathbf X_\tau = \left(\hat{b}(\tau, \mathbf X_\tau) - \frac{\epsilon(\tau)}{\gamma(\tau)} \hat{\eta}(\tau, \mathbf X_\tau) \right) d\tau + \sqrt{2 \epsilon(\tau) } dW_\tau    
+\end{align}
+    
+where $W_\tau$ is the Weiner process.
+With the expected velocity $\hat{b}$ and noise $\hat{\eta}$, the above equations can be integrated numerically starting from $(\tau = 0, \mathbf X_0 \sim p_0)$  to $(\tau = 1, \mathbf X_1 \sim p_1)$.  We note that following from \cref{eqn:ode-sampling,eqn:sde-sampling} the probability $p(\tau, \mathbf X_\tau)$ is SO(3)-equivariant when $\hat{b}$ and $\hat{\eta}$ are SO(3)-equivariant and $dW_\tau$ is isotropic. Refer to more details in Appendix \ref{apx:architecture}.
+
+
+% \subsubsection{One-Sided Interpolants}
+% When both the prior and latent variable distribute as $\mathbf X_0, \mathbf Z \sim \mathcal N$, we may omit $\mathbf X_0$ and use only $\mathbf Z$ and $\mathbf X_1$ to fully define the time evolution:
+% \begin{align}
+% \mathbf X_\tau = I^o(\tau, \mathbf X_1) + \gamma^o(\tau) \mathbf Z
+% \end{align}
+% where $I^o$ now satisfies boundary conditions $I^o(0, \mathbf X) = 0$ and $I^o(1, \mathbf X) = 1$, and similarly $\gamma^o(0) = 1$ and $\gamma^o(0) = 0$. This formulation leads to a simpler training strategy (Appendix \ref{}).
+
+
+\subsection{Two-Sided Stochastic Interpolants for Dynamics Simulation}
+We extend the two-sided stochastic interpolant framework to learn a time evolution operator from trajectory data $[\mathbf{X}^t]_{t=1}^L$. Given a source time step $\mathbf{X}^t$ and its consecutive target step $\mathbf{X}^{t+1}$, we define the distribution boundaries of our interpolant as $\rho_0 = \rho(\mathbf{X}^t)$ and $\rho_1 = \rho(\mathbf{X}^{t+1} \mid \mathbf{X}^t)$. The conditional nature of the target distribution requires that our predictions for drift $\hat{b}$ and noise $\hat{\eta}$ are explicitly conditioned on the source step $\mathbf{X}^t$. We apply this approach to simulating all-atom protein dynamics, as depicted in Figure \ref{fig:main}. In this context, $\mathbf{X}^t$ represents a 3D all-atom protein conformation at time $t$, which is provided as input to our model. We frame it as the source distribution, and set $\mathbf{X}_{\tau=0}=\mathbf{X}^t$. We then employ an iterative process governed by the integration of \cref{eqn:ode-sampling,eqn:sde-sampling} from $\tau=0$ to $\tau=1$. This produces a sample $\mathbf{X}_{\tau=1}$, which follows the distribution $\mathbf{X}_{\tau=1} \sim \rho_1$, generating a next step in the simulation $\mathbf{X}^{t+1}$.
+
+
+
+\subsection{Multimodal Interpolants of Geometric Representations}
+
+We treat data $\mathbf{X}$ represented as geometric features positioned in three-dimensional space, $\mathbf{X} = [(\mathbf{V}_i, \mathbf{P}_i)]_{i=1}^N$, which we refer to as the \textit{Tensor Cloud} representation (Figure \ref{fig:transports}). In this formulation, each $\mathbf{V}_i$ is a tensor of irreducible representations (irreps) of O(3) or SO(3), associated with a 3D coordinate $\mathbf{P}_i \in \mathbb{R}^3$. The feature representations $\mathbf{V}$ are arrays of irreps up to order $l_{\max}$ where for each $l \in [0, l_{\max}]$, the tensor $\mathbf{V}^l$ represents geometric features with dimensions $\mathbf{V}^l \in \mathbb{R}^{H \times (2l+1)}$, where $H$ denotes the feature multiplicity. We extend interpolant \cref{eqn:sde-sampling,eqn:ode-sampling} to the multi-modal type $\mathbf X_i = (\mathbf V_i, \mathbf P_i)$ by integrating geometric features and coordinate components as $d\mathbf X_i^\tau = (d\mathbf V_i^\tau, d\mathbf P_i^\tau)$. For computing the losses \cref{eqn:loss_drift,eqn:loss_noise}, we define the Tensor Cloud dot product as $\mathbf X_i \cdot \mathbf X_j = \mathbf V_i \cdot \mathbf  V_j + \mathbf  P_i \cdot \mathbf  P_j$. In general, treating the feature and coordinate components independently allows for different parameterizations of the interpolant. In this work, we use the same interpolant form for both components, only adjusting the variances $(\sigma^2_{\mathbf V}, \sigma^2_{\mathbf P})$ in sampling the variable $\mathbf{Z}$. For further details see Appendix \ref{apx:architecture}.
+
+
+\subsubsection{Protein Structure Representation}
+
+We represent a protein monomer $(\mathbf{R}, \mathbf{X})$ as a sequence $\mathbf{R}$ and a Tensor Cloud $\mathbf{X}$. Our model is designed to update $\mathbf{X}$ while being conditioned on $\mathbf{R}$. Each residue $i$ consists of three components: a residue label $\mathbf{R}_i \in \mathcal{R} = \{\textrm{ALA, GLY}, \dots\}$, the C$_\alpha$ 3D coordinate $\mathbf{P}^\alpha_i \in \mathbb{R}^3$, and a geometric feature of order $l=1$ with multiplicity 13, $\mathbf{V}^A_i \in \mathbb{R}^{13 \times 3}$. This feature encodes the relative 3D vector from the C$_\alpha$ to all other heavy atoms in the residue, following a canonical ordering. For residues with fewer than 13 non-C$_\alpha$ heavy atoms, we pad the atom vectors. This modeling approach, based on \citep{king2020sidechainnet, costa2024ophiuchus}, allows for the direct representation of all heavy atoms in 3D, while maintaining a coarse-grained representation anchored on the C$_\alpha$. 
+% We initialize our model representations as $\mathbf H^0 = [(\mathbf V_i, \mathbf P_i)]^N_{i=1} = [(\textrm{Embed}(R_i)\oplus \mathbf V^A_i, \mathbf P^\alpha_i)]^N_{i=1}$. 
+
+
+\begin{figure}[]
+    \centering
+    \includegraphics[width=1.0\linewidth]{model.png}
+    \caption{\textbf{EquiJump Architecture}: \textbf{(a)} The \textbf{Self-Interaction} Layer updates geometric features independently, mixing $\mathbf V^l$ of different degrees into new features through a Tensor Square operation. \textbf{(b)} The \textbf{Spatial Convolution} layer updates representations by aggregating the tensor product of neighbors messages with the spherical harmonics embedding of the relative 3D vector between the positions of those neighbors. \textbf{(c)} We stack the above modules to form a block, and build a base network out of $L$ blocks for making predictions. \textbf{(d)} A shared conditioner and 4 headers are built from the base network. The conditioner processes sequence and the current simulation step, producing latent embeddings that are fed to the prediction headers. The headers independently predict features and coordinates updates for drift and  noise components of the stochastic process.}
+    \label{fig:model}
+\end{figure}
+
+\begin{minipage}[t]{0.49\textwidth}
+\begin{algorithm}[H]
+    \centering
+    \caption{EquiJump Training}\label{alg:training}
+    \footnotesize
+    \begin{algorithmic}[1]
+        % \Require $, \mathbf X_1$ interpolation endpoints 
+    \Require Sequence $\mathbf R$
+    \Require Trajectory Data $[\mathbf X^t]^T_{t=1}$
+    \Require Interpolant Parameters $I_\tau, \gamma(\tau)$
+    \Require Networks $\hat{b}_{\mathbf V}$, $\hat{b}_{\mathbf P}$, $\hat{\eta}_{\mathbf V}$, $\hat{\eta}_{\mathbf P}$, $\mathbf f_{\textrm{cond}}$
+        \State $ t \sim \mathcal U(1, T - 1)$         
+        \State $\tau \sim \mathcal U(0, 1)$ 
+        \State $\mathbf Z^{\tau} \sim \mathcal N(0, \mathbb I) $
+        \State $\tilde {\mathbf X}^t \gets \mathbf f_{\textrm{cond}} (\mathbf R, \mathbf X^t)$
+        \State $\mathbf X^t_\tau \gets (1-\tau) \cdot  \mathbf X^t  + \tau \cdot  \mathbf X^{t+1} + \gamma(\tau) \mathbf Z^\tau$
+      \State $\hat \eta \gets \big (\hat \eta_{\mathbf{V}}(\tilde{\mathbf X }^t,\mathbf X^t_\tau, \tau), \hat \eta_{\mathbf{P}}(\tilde{\mathbf X }^t,\mathbf X^t_\tau,\tau)\big)$   
+       \State $\hat b \gets \big (\hat b_{\mathbf{V}}(\tilde{\mathbf X }^t,\mathbf X^t_\tau, \tau), \hat b_{\mathbf{P}}(\tilde{\mathbf X }^t,\mathbf X^t_\tau,\tau)\big)$ 
+        \State \textbf{Gradient Step}
+        \State $\; - \nabla  \Big (\frac{1}{2} \| \hat b \| - \hat b \cdot \big ( \partial_\tau I_\tau(\mathbf X^t, \mathbf X^{t+1}) + \dot \gamma(\tau) \cdot \mathbf Z^\tau \big ) $
+        $ + \frac{1}{2} \| \hat \eta \| - \hat \eta \cdot \mathbf Z^\tau \Big )$
+    \end{algorithmic}
+\end{algorithm}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\begin{algorithm}[H]
+    \centering
+    \caption{EquiJump Sampling}\label{alg:inference}
+    \footnotesize
+    \begin{algorithmic}[1]
+    \Require Sequence $\mathbf R$
+    \Require Start Step $\mathbf X^t$
+    \Require Interpolant Parameters $ \epsilon(\tau), \gamma(\tau)$
+    \Require Networks $\hat{b}_{\mathbf V}$, $\hat{b}_{\mathbf P}$, $\hat{\eta}_{\mathbf V}$, $\hat{\eta}_{\mathbf P}$, $\mathbf f_{\textrm{cond}}$
+    \Require Integration Timestep $d\tau$ 
+    \State $\mathbf X^t_{\tau=0} \gets \mathbf X^t$
+    \State $\tilde {\mathbf X}^t \gets \mathbf f_{\textrm{cond}} (\mathbf R, \mathbf X^t)$
+    \For{($\tau \gets 0$ ; $\tau < 1$ ; $\tau \gets \tau + d\tau$)}
+        \State $\mathbf Z^\tau  \sim \mathcal N(0, \mathbb I) $
+        \State $\hat \eta \gets \big (\hat \eta_{\mathbf{V}}(\tilde{\mathbf X }^t,\mathbf X^t_\tau, \tau), \hat \eta_{\mathbf{P}}(\tilde{\mathbf X }^t,\mathbf X^t_\tau,\tau)\big)$   
+       \State $\hat b \gets \big (\hat b_{\mathbf{V}}(\tilde{\mathbf X }^t,\mathbf X^t_\tau, \tau), \hat b_{\mathbf{P}}(\tilde{\mathbf X }^t,\mathbf X^t_\tau,\tau)\big)$    
+        \State $d \mathbf X^\tau \gets \big (\hat b - \frac{\epsilon(\tau)}{\gamma(\tau)} \hat \eta \big) d\tau +\sqrt{2\epsilon(\tau)} \mathbf Z^\tau$  
+        \State $\mathbf X^t_{\tau + d\tau} \gets \mathbf X^t_\tau + d\mathbf X^t_\tau$ 
+        \EndFor
+    \State \Return $\mathbf{X}^t_{\tau=1}$
+    \end{algorithmic}
+\end{algorithm}
+\end{minipage}
+
+\subsubsection{Neural Network Architecture and Training}
+\label{sec:nn_arch}
+To efficiently process 3D data, we utilize established modules of Euclidean-equivariant neural networks \citep{geiger2022e3nn, miller2020relevance}. We design our network to predict the drift $\hat{b} = (\hat{b}_{\mathbf{V}}, \hat{b}_{\mathbf{P}})$ and noise $\hat{\eta} = (\hat{\eta}_{\mathbf{V}}, \hat{\eta}_{\mathbf{P}})$ terms, conditioned on the sequence $\mathbf{R}$, the source structure $\mathbf{X}^t$, the latent transport structure $\mathbf{X}^t_\tau$, and the latent time $\tau$ (Figure \ref{fig:model}). The EquiJump layer is built from two SO(3)-equivariant modules: the Self-Interaction (Figure \ref{fig:model}.a) module for updating features $\mathbf V^l$ independently from coordinates, based on \citep{costa2024ophiuchus, batatia2022mace}; and the Spatial Convolution (Figure \ref{fig:model}.b) module for sharing information between neighbors, based on Tensor Field Networks \citep{thomas2018tensor}. At each layer, we also employ residual connections and the SO(3)-equivariant layer norm from \citep{liao2022equiformer}. 
+
+We build a deep neural network (DNN) by stacking $L$ times the above blocks (Figure \ref{fig:model}.c). Refer to Appendix \ref{apx:architecture} for additional details. We use 5 DNNs in our model  (Figure \ref{fig:model}.d): 1 conditioner network $\mathbf f_{\textrm{cond}}$ and 4 header networks for predicting each of $\hat{b}_{\mathbf V}$, $\hat{b}_{\mathbf P}$, $\hat{\eta}_{\mathbf V}$, $\hat{\eta}_{\mathbf P}$ independently. Given a configuration $\mathbf X^t$,
+we first prepare a hidden representation $\tilde {\mathbf X}^t=\mathbf f_{\textrm{cond}}(\mathbf R, \mathbf X^t)$. The 4 headers take $(\tilde{\mathbf X}^t, \mathbf X^t_\tau, \tau)$  to produce predictions of each component of the drift $\hat b$ and the noise $\hat \eta$. For efficiency, the embedding $\tilde{\mathbf X}^t$ is made independent of $\tau$, and only the prediction headers are used in the integration loop of the latent transport. We train and sample these networks following Algorithms \ref{alg:training} and \ref{alg:inference}.
+
+
+
+
+% We build deep neural networks with $L$ layers.  

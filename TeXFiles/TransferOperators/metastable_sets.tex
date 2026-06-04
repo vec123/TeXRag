@@ -1,0 +1,128 @@
+\documentclass{article}
+\usepackage{graphicx} 
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{bm}
+\usepackage{amsmath, amssymb} 
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage[utf8]{inputenc}
+
+
+\newcommand{\conceptproperty}[2]{%
+    \textbf{#1:} #2 \\
+}
+
+\newenvironment{textnode}[1]{%
+    \small\smallskip\noindent
+    \begin{tabular}{|p{0.95\textwidth}|}
+    \hline
+    \textbf{Concept ID:} #1 \\
+}{%
+    \\ \hline
+    \end{tabular}
+    \smallskip
+}
+
+\newenvironment{formulanode}[1]{%
+    \small\smallskip\noindent
+    \begin{tabular}{|p{0.95\textwidth}|}
+    \hline
+    \textbf{Concept ID:} #1 \\
+}{%
+    \\ \hline
+    \end{tabular}
+    \smallskip
+}
+
+
+\newcommand{\property}[2]{\textbf{#1:} #2 \\}
+
+
+\title{Metastable Sets}
+\author{vic-bayer }
+\date{May 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{formulanode}{Metastability and Dominant Eigenvalues}
+\conceptproperty{Category}{Molecular Dynamics / Stochastic Processes}
+\conceptproperty{Operators}{Spectral Decomposition of the Generator $\mathcal{L}$}
+\conceptproperty{Description}{Relating spectral properties to metastable set identification}
+
+\hrulefill \medskip
+
+1. The Intuition: A system is metastable if it exhibits: Long-lived Trapping: Once the system enters a metastable set $S$, it remains there for times significantly longer than the intra-well relaxation time.Rapid Intra-well Equilibration: Within a set $S$, the system reaches a local "quasi-equilibrium" exponentially faster than it escapes.
+
+2. The Spectral Connection: The spectrum of the generator $\mathcal{L}$ (where $P^t = e^{t\mathcal{L}}$) reveals the hierarchy of physical timescales:Timescales (R1): The dominant eigenvalues $\kappa_i$ (where $\kappa_0 = 0$ and $\kappa_1, \kappa_2, \dots < 0$) dictate the decay rates of metastable states. The timescale of a transition is given by $\tau_i = 1/|\kappa_i|$. A $\kappa_i$ very close to 0 indicates a bottleneck in the energy landscape.
+
+Spatial Structure (R2): The dominant eigenfunctions $\phi_i$ act as indicators; they are approximately constant over the metastable cores $S_j$ and exhibit high gradients at the transition barriers (the "saddle points" of the landscape).
+
+3. The Quasi-Stationary Distribution (QSD): Within a set $S$, the system converges to a QSD $\nu_S$. Metastability is defined by the separation of timescales:$$ \tau_{\text{relax}} \ll \tau_{\text{exit}} $$where $\tau_{\text{exit}} \approx 1/|\tilde{\kappa}_0|$ and $\tilde{\kappa}_0$ is the principal eigenvalue of the generator restricted to $S$ with Dirichlet boundary conditions ($\phi|_S = 0$).
+
+4. Energy Landscapes and Kramers' Law: In the small-noise limit ($\epsilon \to 0$), the exit time $\tau$ from a potential well of depth $\Delta V$ is governed by the Arrhenius-Kramers relation:$$ \tau \sim \frac{1}{|\kappa_1|} \propto \exp\left( \frac{\Delta V}{\epsilon} \right) $$where $\epsilon$ is the noise variance (or $k_B T$). As the barrier $\Delta V$ increases or the noise $\epsilon$ decreases, the spectral gap $|\kappa_1|$ collapses toward zero, mathematically signaling that the transition process has become a rare, long-lived event.\end{formulanode}
+
+\begin{formulanode}{Metastable Decompositions}
+\conceptproperty{Category}{Molecular Dynamics}
+\conceptproperty{Operators}{Transition Matrix / Partitioning}
+\conceptproperty{Description}{Discretizing state space based on metastability}
+\hrulefill \medskip
+
+1. The Goal: To simplify long-term dynamics, we partition the continuous state space $X$ into a set of disjoint, metastable "wells" $D = \{S_0, S_1, \dots, S_n\}$.
+
+2. Transition Matrix Construction: We define a transition matrix $T$ of size $(n+1) \times (n+1)$, where the entries $T_{ij}$ are the conditional probabilities of transitioning from set $S_i$ to set $S_j$ within a fixed observation timescale $\tau$:$$ T_{ij} = \mathbb{P}(X_\tau \in S_j \mid X_0 \in S_i) = \frac{\langle \chi_{S_i}, P^\tau \chi_{S_j} \rangle_\mu}{\langle \chi_{S_i}, \chi_{S_i} \rangle_\mu} $$where $\chi_S$ is the indicator function of set $S$.
+
+3. The Metastability Index: To evaluate if a decomposition is "good" (i.e., truly captures the slow dynamics), we use the Metastability Index $M(D)$:$$ M(D) = \sum_{i=0}^n T_{ii} $$Interpretation: A decomposition is metastable if $M(D) \approx n+1$. This means the diagonal entries are nearly 1, implying the system stays within each set $S_i$ for the duration $\tau$ with very high probability.
+
+4. Timescale Constraints: A decomposition is only valid if the chosen observation timescale $\tau$ satisfies:$$ \tau_0 \ll \tau \ll \tau_{\text{dominant}} $$Lower Bound ($\tau_0$): Faster than the fastest processes (to avoid "noise").Upper Bound ($\tau_{\text{dominant}}$): Slower than the slowest transitions between wells (to capture the metastability).
+
+5. Why it works: If the sets $S_i$ are chosen such that they coincide with the "almost constant" regions of the dominant eigenfunctions (from Rule R2), the transition matrix $T$ becomes strongly diagonally dominant. This confirms that the chosen sets effectively separate the slow, rare events from the fast, local oscillations.\end{formulanode}
+
+
+\begin{formulanode}{Metastable State Space Decomposition: Spectral Bounds}
+\conceptproperty{Category}{Spectral Theory / Molecular Dynamics}
+\conceptproperty{Operators}{Projection $\Pi_D$ onto indicator space $\text{span}\{\chi_0, \dots, \chi_n\}$}
+\conceptproperty{Description}{Rigorous spectral bounds relating discrete partitioning to the system's slow dynamics}
+\hrulefill \medskip
+1. The Spectral Foundation: 
+
+For a self-adjoint transfer operator $P$ with $n+1$ dominant eigenvalues $\{1 = \lambda_0, \lambda_1, \dots, \lambda_n\}$ and corresponding orthonormal eigenfunctions $\{\phi_0, \dots, \phi_n\}$, a decomposition $D = \{S_0, \dots, S_n\}$ organizes the state space into metastable subsets. The metastability index $M(D) = \sum_{j=0}^n \langle \chi_j, P \chi_j \rangle_\mu$ is bounded by:$$ 1 + \sum_{i=1}^n \lambda_i \|\Pi_D \phi_i\|^2 + c \leq M(D) \leq 1 + \sum_{i=1}^n \lambda_i $$2. 
+
+The Projector ($\Pi_D$): Extracting Slow Dynamics: The operator $\Pi_D$ is the orthogonal projection onto the space of indicator functions $\text{span}\{\chi_0, \dots, \chi_n\}$. It acts as a "Discrete Sampler" of the system's natural physics:$$ \Pi_D \phi_i = \sum_{j=0}^n \langle \phi_i, \chi_j \rangle_\mu \chi_j $$
+
+Physical Meaning: $\Pi_D \phi_i$ takes the continuous, smooth eigenfunction $\phi_i$ and "flattens" it into a step function. The value in each set $S_j$ is the average value of the eigenfunction over that set.
+
+Spectral Capture: The squared norm $\|\Pi_D \phi_i\|^2$ measures how well your discrete partition $D$ captures the $i$-th slow mode. If $\phi_i$ is nearly constant within your sets, then $\|\Pi_D \phi_i\|^2 \approx 1$, meaning your partition successfully "traps" that mode.3. Quantifying the Correction ($c$)The term $c = (1-\lambda_1)\cdots(1-\lambda_n)$ is the Residual Spectral Penalty. It accounts for the fact that a discrete partition cannot perfectly replicate the continuous eigenfunctions.
+
+Tightness: The bound is sharp; as the decomposition $D$ aligns with the level sets of the dominant eigenfunctions (making $\Pi_D \phi_i \approx \phi_i$), the metastability index $M(D)$ converges to the theoretical maximum $1 + \sum \lambda_i$.
+
+Ill-Conditioning: Because the eigenfunctions are "flat" on metastable cores, $M(D)$ is insensitive to minor boundary shifts within transition regions. This makes the optimization of $D$ an inherently ill-conditioned problem—multiple partitions can yield nearly identical, near-optimal metastability indices.
+
+4. Interpretation of Optimality: The theorem establishes that the dominant eigenfunctions are the optimal templates for partitioning. A decomposition is "optimal" if it maximizes the metastability index $M(D)$, which is achieved by choosing boundaries that minimize the difference between $\phi_i$ and its projection $\Pi_D \phi_i$.
+
+Summary: The index $M(D)$ is a direct measure of how much "slow-mode spectral energy" is contained within your chosen boxes. If your boxes are poorly placed (cutting through transition barriers where eigenfunctions vary rapidly), $\|\Pi_D \phi_i\|^2$ drops, the spectral capture fails, and your metastability index decreases.
+\end{formulanode}
+
+\begin{formulanode}{Limitations of Transition Probability Partitioning}
+\conceptproperty{Category}{MD / Computational Methods}
+\conceptproperty{Operators}{Transition Probabilities}
+\conceptproperty{Description}{When and why state-space discretization fails}
+\hrulefill \medskip
+
+1. Non-Pathwise Sensitivity: 
+The metastability index $M(D)$ is calculated using transition probabilities over a fixed lag time $\tau$. It does not care about the path the system takes during that interval.
+
+The Excursion Problem: A trajectory could leave set $S_i$, wander through other states, and return to $S_i$ within the time $\tau$. This excursion is counted as "staying" in $S_i$, masking the true kinetic complexity.
+
+2. Ill-Conditioned Boundaries:
+In transition regions (the "energy barriers" between wells), the eigen-functions exhibit sharp gradients.Boundary Ambiguity: Because the invariant measure $\mu$ is typically very small in these transition regions, changing the boundary of a metastable set slightly does not significantly change the metastability index.The Consequence: The problem of finding the perfect boundary is "ill-conditioned"—mathematically, many different partitions might yield nearly identical (and excellent) metastability indices.
+
+3. The Lag-Time Dependency: 
+The validity of the decomposition is strictly tied to the choice of $\tau$:If $\tau$ is too small, you see fast, local fluctuations that aren't metastable.If $\tau$ is too large, you may overlook short-lived intermediate states.This discretization is a coarse-graining, not an exact representation of the continuous dynamics. Despite these limitations, this approach remains the bedrock of Markov State Models (MSMs) for analyzing biomolecular systems.
+\end{formulanode}
+
+\end{document}

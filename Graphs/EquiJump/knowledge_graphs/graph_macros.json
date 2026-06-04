@@ -1,0 +1,18 @@
+{
+  "doc_id": "macros",
+  "nodes": [
+    {
+      "node_id": "macros_0.1",
+      "text": "\\newcommand{\\x}{\\mathbf{x}}\n\\newcommand{\\z}{\\mathbf{z}}\n\\newcommand{\\R}{\\mathbf{R}}\n\\newcommand{\\T}{\\mathbf{T}}\n\\newcommand{\\RR}{\\mathbb{R}}\n\\newcommand{\\EE}{\\mathbb{E}}\n\\newcommand{\\norm}[1]{\\left\\lVert#1\\right\\rVert}",
+      "doc_id": "macros",
+      "section_hierarchy": [],
+      "label_tags": [],
+      "token_count": 9
+    }
+  ],
+  "edges": [],
+  "stats": {
+    "num_nodes": 1,
+    "num_edges": 0
+  }
+}

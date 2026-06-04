@@ -1,0 +1,120 @@
+\documentclass{article}
+\usepackage{graphicx} 
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{bm}
+\usepackage{amsmath, amssymb} 
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage[utf8]{inputenc}
+
+
+\newcommand{\conceptproperty}[2]{%
+    \textbf{#1:} #2 \\
+}
+
+\newenvironment{textnode}[1]{%
+    \small\smallskip\noindent
+    \begin{tabular}{|p{0.95\textwidth}|}
+    \hline
+    \textbf{Concept ID:} #1 \\
+}{%
+    \\ \hline
+    \end{tabular}
+    \smallskip
+}
+
+\newenvironment{formulanode}[1]{%
+    \small\smallskip\noindent
+    \begin{tabular}{|p{0.95\textwidth}|}
+    \hline
+    \textbf{Concept ID:} #1 \\
+}{%
+    \\ \hline
+    \end{tabular}
+    \smallskip
+}
+
+
+\newcommand{\property}[2]{\textbf{#1:} #2 \\}
+
+
+\title{Transition Manifolds}
+\author{vic-bayer }
+\date{May 2026}
+
+\begin{document}
+
+\maketitle
+
+
+\begin{formulanode}{Lumpability and Decomposability}
+\conceptproperty{Category}{Statistical Mechanics / Markovian Coarse-Graining}
+\conceptproperty{Description}{Two criteria for verifying that a reaction coordinate $\xi$ captures the long-term kinetic structure of a system.}
+\hrulefill \medskip
+
+1. Lumpability ($\epsilon$-lumpable): 
+
+A coordinate $\xi$ is $\epsilon$-lumpable if the transition density $p_\tau(x, \cdot)$ depends only on the value $z = \xi(x)$, not on the specific configuration $x$ on the level set $L_z$. It means the future of the system is independent of the "micro-state" once the "macro-coordinate" is fixed.
+
+2. Decomposability ($\epsilon$-decomposable):
+
+A coordinate $\xi$ is $\epsilon$-decomposable if the transition can be factored into:Fast equilibration within the level set $L_z$ (to the local invariant measure $\rho_z$).Slow transition between level sets $L_z \to L_{z'}$, governed by a reduced transition kernel.
+
+3. Equivalence: For reversible processes, Lumpability $\iff$ Decomposability. This confirms that a coordinate that successfully "lumps" the fast micro-states into a single macro-state is automatically a coordinate that separates the fast-equilibration timescale from the slow-transition timescale.
+\end{formulanode}
+
+\begin{formulanode}{Variational Loss Functionals}
+\conceptproperty{Category}{Optimization / Machine Learning}
+\conceptproperty{Description}{Computational objective functions that measure how "optimal" a reaction coordinate $\xi$ is without needing to know the reduced kernels.}
+\hrulefill \medskip
+
+To avoid the infeasible task of minimizing over all possible transition functions, we use two loss functionals acting directly on the reaction coordinate 
+
+$\xi$:Lumpability Loss ($F_L(\xi)$): 
+
+Measures the variance of the transition density across the level sets of $\xi$:$$ F_L(\xi) = \frac{1}{|Z|} \int_Z \int_{L_z} \int_{L_z} \|p_\tau(x_1, \cdot) - p_\tau(x_2, \cdot)\|^2 \, d\mu(x_1) \, d\mu(x_2) \, dz 
+$$
+
+Decomposability Loss ($F_D(\xi)$): 
+
+Measures the deviation of the transition from a "path-factorized" form.Result: Minimizing these functionals ($F_L(\xi) \approx 0$ or $F_D(\xi) \approx 0$) identifies quasi-optimal reaction coordinates. These functionals depend only on the system's known transition data, making them the "engine" for training neural networks like VAMPnets.
+\end{formulanode}
+
+\begin{formulanode}{Fast-Slow Systems and Free Energy}
+\conceptproperty{Category}{Molecular Dynamics / Stochastic Averaging}
+\conceptproperty{Description}{The relationship between reaction coordinates, free energy surfaces, and entropic barriers.}
+\hrulefill \medskip
+
+1. The Separation Assumption:
+
+For a process $(X, Y)$ where $Y$ is fast and $X$ is slow, the reaction coordinate $\xi = X$ is optimal if the fast variable $Y$ equilibrates within the level sets of $X$ on an $O(1)$ timescale.
+
+2. The Free Energy Mapping:
+
+The effective dynamics along the reaction coordinate are often approximated by:$$ dX_t = -\nabla F(X_t) \, dt + \dots $$where $F(X) = -\epsilon^{-1} \log \int \exp(-\beta V(x, y)) \, dy$.
+
+3. Warning: The Entropic Barrier: 
+
+A common MD pitfall is assuming free energy barriers equal transition timescales. This is often false! If the reaction coordinate crosses a region where the "volume" of accessible $Y$-space changes rapidly (a tapered passage), it creates an entropic barrier. Unlike energy barriers, entropic barriers are harder to cross at low noise, meaning the "free energy landscape" can be misleading if the fast-slow separation assumption is violated.
+\end{formulanode}
+
+\begin{formulanode}{Entropic vs. Energetic Barriers}
+\conceptproperty{Category}{Thermodynamics / Kinetics}
+\conceptproperty{Description}{Distinguishing between barriers formed by potential energy versus barriers formed by the geometry of the state space.}
+\hrulefill \medskip
+
+1. Energetic Barriers: Caused by high-potential energy regions. These are "mountain passes." They become easier to traverse as temperature/noise increases (Arrhenius behavior).
+
+2. Entropic Barriers: Caused by the narrowing of the transition manifold (e.g., a "bottleneck" in the available configuration space).
+
+The Signature: Even if the potential energy is flat, the free energy $F(x)$ will show a peak because the system spends most of its time in the wider regions. 
+
+Temperature Dependence: As temperature increases, the entropic contribution $-T S$ dominates. In some systems, entropic barriers can become harder to overcome at lower temperatures relative to energy barriers.
+
+3. Spectral Impact:an entropic bottleneck can split a single metastable well into two, creating additional dominant eigenvalues. This shows that the kinetic complexity of a protein is not just about its energy landscape, but about the geometry of its transition manifold.
+\end{formulanode}
+
+\end{document}

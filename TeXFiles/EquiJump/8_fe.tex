@@ -1,0 +1,30 @@
+\newpage
+\subsection{Additional Free Energy Curves}
+\label{apx:fe}
+
+In Figure \ref{fig:fe-rmsd}, we show the estimated free energy of observable $\mathbf C_\alpha$ Root Mean Square Deviation (RMSD) from the reference crystal structure, following reweighting based on stationary distributions of fitted Markov Models. We compare the best performing EquiJump model against reference and CG-MLFF. These curves represent the energy distribution of $\mathbf{C}\alpha$-RMSD after the system reaches equilibrium and are highly sensitive to the accurate estimation of conformational transitions, making them a robust evaluation metric for dynamics models. We additionally provide free energy curve estimates for Radius of Gyration \ref{fig:fe-rg} and for Fraction of Native Contacts \ref{fig:fe-fnc}. 
+
+
+\begin{figure}[H]
+    \centering    \includegraphics[width=0.9\linewidth]{figures/free-energy-rmsd.png}
+    \caption{\textbf{Free Energy on $\mathbf C_\alpha$-RMSD for the 12 Fast-Folding Proteins}. We align trajectory samples to the reference crystal, and measure $\mathbf C_\alpha$-RMSDs (x-axis). Using Markov State Model (MSM) weights based on our TICA-based clusters, we reweight $\mathbf C_\alpha$-RMSD counts to obtain free energy estimates (y-axis). We find that EquiJump successfully approximates the free energy curves of reference trajectories. }
+    \label{fig:fe-rmsd}
+\end{figure}
+
+\begin{figure}[H]
+    \centering    \includegraphics[width=0.9\linewidth]{figures/free-energy-rg.png}
+    \caption{\textbf{Free Energy on $\mathbf C_\alpha$ Radius of Gyration for the 12 Fast-Folding Proteins}. We bin and reweigh counts of $\mathbf C_\alpha$ gyradii (x-axis) based on MSM weights to obtain free energy estimates (y-axis).  }
+    \label{fig:fe-rg}
+\end{figure}
+
+
+
+\begin{figure}[H]
+    \centering    \includegraphics[width=0.9\linewidth]{figures/free-energy-fnc.png}
+    \caption{\textbf{Free Energy on Fraction of Native Contacts of $\mathbf C_\alpha$ atoms for the 12 Fast-Folding Proteins}. We bin and reweigh Fraction of Native Contacts (FNC) (x-axis) of $\mathbf C_\alpha$ atoms based on MSM weights to obtain free energy estimates (y-axis). We only consider residues at least 3 sequence positions apart, and use a cutoff of 8 \r{A} for counting contacts.}
+    \label{fig:fe-fnc}
+\end{figure}
+
+
+
+

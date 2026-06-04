@@ -1,0 +1,33 @@
+\begin{tikzpicture}[
+    layer/.style={
+        rectangle,
+        draw=black,
+        very thick,
+        minimum width=2cm,
+        align=center,
+        rounded corners
+    },
+    arrow/.style={
+        ->,
+        >=latex,
+        very thick
+    }
+]
+
+\node[layer,fill={rgb,1:red,0.5529411764705883;green,0.8274509803921568;blue,0.7803921568627451},draw={rgb,1:red,0.49411764705882355;green,0.7411764705882353;blue,0.7019607843137254}] (zt00) at (-1.15,0.0) {$z(t)$};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (FC64times32times3210) at (-1.15,-1.0) {FC-($64\times 32 \times 32$)};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (ReLU20) at (-1.15,-2.0) {ReLU};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (FC64times32times3230) at (-1.15,-3.0) {FC-($64\times 32 \times 32$)};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (ReLU40) at (-1.15,-4.0) {ReLU};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (ConvT32450) at (-1.15,-5.0) {ConvT-32-4};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (BNReLU60) at (-1.15,-6.0) {BN-ReLU};
+\node[layer,fill={rgb,1:red,1.0;green,1.0;blue,0.7019607843137254},draw={rgb,1:red,0.8980392156862745;green,0.8980392156862745;blue,0.6313725490196078}] (ConvT1470) at (-1.15,-7.0) {ConvT-1-4};
+\node[layer,fill={rgb,1:red,0.7450980392156863;green,0.7294117647058823;blue,0.8549019607843137},draw={rgb,1:red,0.6705882352941176;green,0.6549019607843137;blue,0.7686274509803922}] (logit80) at (-1.15,-8.0) {logit};
+\draw[arrow] (zt00) -- (FC64times32times3210);
+\draw[arrow] (FC64times32times3210) -- (ReLU20);
+\draw[arrow] (ReLU20) -- (FC64times32times3230);
+\draw[arrow] (FC64times32times3230) -- (ReLU40);
+\draw[arrow] (ReLU40) -- (ConvT32450);
+\draw[arrow] (ConvT32450) -- (BNReLU60);
+\draw[arrow] (BNReLU60) -- (ConvT1470);
+\draw[arrow] (ConvT1470) -- (logit80);\end{tikzpicture}

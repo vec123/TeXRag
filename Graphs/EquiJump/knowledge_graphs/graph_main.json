@@ -1,0 +1,18 @@
+{
+  "doc_id": "main",
+  "nodes": [
+    {
+      "node_id": "main_0.1",
+      "text": "\\documentclass{article}\n\n\\usepackage{graphicx}\n\n\\usepackage{caption}\n\n\\usepackage{xcolor}\n\\definecolor{ultragray}{RGB}{240, 240, 240}\n\n\\graphicspath{{./figures/}}\n\n\\usepackage{iclr2025_conference,times}\n\n\\iclrfinalcopy\n\n\\usepackage{hyperref}       \n\\usepackage{url}            \n\\usepackage{booktabs}       \n\\usepackage{amsfonts}       \n\n\\usepackage{amsmath}\n\n\\usepackage{cleveref}\n\\usepackage{algorithm}\n\n\\usepackage{multirow}\n\\usepackage{longtable}\n\\usepackage[noend]{algpseudocode}\n\n\\newcommand{\\Fcomm}[1]{{\\color{blue}Franco: #1}}\n\\newcommand{\\change}[1]{{\\color{red}#1}}\n\n\\bibliographystyle{apalike}\n\n\\newcommand\\freefootnote[1]{\n  \\let\\thefootnote\\relax\n  \\footnotetext{#1}\n  \\let\\thefootnote\\svthefootnote\n}\n\n\\title{EquiJump: Protein Dynamics Simulation via SO(3)-Equivariant Stochastic Interpolants}\n\n\\author{\nAllan dos Santos Costa$^{\\ast\\dagger}$\\\\\nMIT Center for Bits and Atoms\\\\\nNVIDIA \\\\ \n\\texttt{allanc@mit.edu} \\\\\n\\And\nIlan Mitnikov$^\\ast$ \\\\\nMIT Center for Bits and Atoms\\\\\n\\texttt{ilanm@mit.edu} \\\\\n\\And\nFranco Pellegrini$^\\ast$ \\\\\nSISSA \\\\\n\\And\nAmeya Daigavane \\\\\nMIT Atomic Architects \\\\\n\\And\nMario Geiger \\\\\nNVIDIA \\\\\n\\And\nZhonglin Cao \\\\\nNVIDIA \\\\\n\\And\nKarsten Kreis \\\\\nNVIDIA \\\\\n\\And\nTess Smidt \\\\\nMIT Atomic Architects \\\\\n\\And\nEmine Kucukbenli \\\\\nNVIDIA \\\\\n\\And\nJoseph Jacobson \\\\\nMIT Center for Bits and Atoms\\\\\n}\n\n\\usepackage[symbol]{footmisc}\n\n\\begin{document}\n\n\\maketitle\n\\begin{abstract}\nMapping the conformational dynamics of proteins is crucial for elucidating their functional mechanisms. While Molecular Dynamics (MD) simulation enables detailed time evolution of protein motion, its computational toll hinders its use in practice. To address this challenge, multiple deep learning models for reproducing and accelerating MD have been proposed drawing on transport-based generative methods. However, existing work focuses on generation through transport of samples from prior distributions, that can often be distant from the data manifold. The recently proposed framework of stochastic interpolants, instead, enables transport between arbitrary distribution endpoints. Building upon this work, we introduce EquiJump, a transferable SO(3)-equivariant model that bridges all-atom protein dynamics simulation time steps directly. Our approach unifies diverse sampling methods and is benchmarked against existing models on trajectory data of fast folding proteins. EquiJump achieves state-of-the-art results on dynamics simulation with a transferable model on all of the fast folding proteins.\n\n\\end{abstract}\n\n\\freefootnote{$^\\ast$ Equal Contribution; $^\\dagger$ Work performed during internship at NVIDIA}\n\n\\input{0_introduction}\n\\input{1_related_work}\n\\input{2_methods}\n\\input{3_results}\n\\input{4_conclusion}\n\n\\bibliography{bibliography}\n\n\\newpage\n\\appendix\n\\input{appendix/appendix}\n\n\\end{document}",
+      "doc_id": "main",
+      "section_hierarchy": [],
+      "label_tags": [],
+      "token_count": 380
+    }
+  ],
+  "edges": [],
+  "stats": {
+    "num_nodes": 1,
+    "num_edges": 0
+  }
+}

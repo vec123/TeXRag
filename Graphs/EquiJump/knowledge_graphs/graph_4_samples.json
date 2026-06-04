@@ -1,0 +1,36 @@
+{
+  "doc_id": "4_samples",
+  "nodes": [
+    {
+      "node_id": "4_samples_1.1",
+      "text": "\\subsection{Additional Visualization of Samples}\n\\label{apx:add_samples}\n\n\\begin{center}\n\n\\begin{figure}[H]\n    \\centering\n    \\includegraphics[width=1.0\\linewidth]{figures/samples2.png}\n    \\caption{\\textbf{EquiJump Samples}: \\textbf{(a)} We visualize the performance of EquiJump on additional fast-folding proteins by superposing 1500 backbone random samples of EquiJump trajectories. We align samples to the crystal backbone (shown in black). We further present \\textbf{(b)} mean pairwise $\\mathbf C_\\alpha$ distance matrices, \\textbf{(c)} Ramachandran plots of backbone dihedrals and \\textbf{(d)} Janin plots of sidechain dihedrals of EquiJump samples against reference trajectory data.}\n    \\label{fig:ramachandran2}\n\\end{figure}\n\\end{center}",
+      "doc_id": "4_samples",
+      "section_hierarchy": [],
+      "label_tags": [
+        "apx:add_samples",
+        "fig:ramachandran2"
+      ],
+      "token_count": 96
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "3_results_1.3",
+      "target_id": "4_samples_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:add_samples"
+    },
+    {
+      "source_id": "3_results_5.1",
+      "target_id": "4_samples_1.1",
+      "edge_type": "ref",
+      "weight": 1.0,
+      "description": "References apx:add_samples"
+    }
+  ],
+  "stats": {
+    "num_nodes": 1,
+    "num_edges": 2
+  }
+}
